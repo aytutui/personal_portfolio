@@ -10,18 +10,22 @@ body.home-page .home-main {
 }
 
 .split-home {
-  display: flex;
+  --hover-grow: 6%;
+  --feather: 0px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
+  container-type: inline-size;
   min-height: max(30rem, calc(100svh - 9.75rem));
   overflow: hidden;
   background: var(--bg-hero);
   animation: page-fade 650ms ease-out both;
+  transition: grid-template-columns 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .split-half {
   position: relative;
   display: flex;
-  flex: 0 0 50%;
   min-width: 0;
   min-height: max(30rem, calc(100svh - 9.75rem));
   align-items: center;
@@ -50,17 +54,23 @@ body.home-page .home-main {
   max-width: none;
   object-fit: cover;
   transform: translateZ(0);
-  transition: filter 500ms ease, transform 500ms ease;
+  transition: filter 500ms ease;
 }
 
 .split-half.personal .split-image {
   object-position: right center;
-  transform-origin: right center;
+  -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .split-half.coder .split-image {
   object-position: left center;
-  transform-origin: left center;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
 }
 
 .split-half.personal::after {
@@ -84,7 +94,8 @@ body.home-page .home-main {
 .split-content {
   position: relative;
   z-index: 2;
-  width: min(52%, 24rem);
+  width: min(26vw, 24rem);
+  width: min(26cqw, 24rem);
 }
 
 .personal .split-content {
@@ -144,17 +155,26 @@ body.home-page .home-main {
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .split-home:has(.split-half.personal:is(:hover, :focus-visible)) {
+    grid-template-columns: calc(50% + var(--hover-grow)) calc(50% - var(--hover-grow));
+  }
+
+  .split-home:has(.split-half.coder:is(:hover, :focus-visible)) {
+    grid-template-columns: calc(50% - var(--hover-grow)) calc(50% + var(--hover-grow));
+  }
+
   .split-half:hover .split-image,
   .split-half:focus-visible .split-image {
-    filter: brightness(1.05);
-    transform: translateZ(0) scale(1.025);
+    filter: brightness(1.03);
   }
 }
 
 @media (max-width: 48rem) {
   .split-home {
+    display: flex;
     flex-direction: column;
     min-height: auto;
+    transition: none;
   }
 
   .split-half {
@@ -188,10 +208,18 @@ body.home-page .home-main {
 
   .portrait-left img {
     object-position: right center;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
 
   .portrait-right img {
     object-position: left center;
+    -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
+    mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
   }
 
   .portrait-left::after,
@@ -271,6 +299,17 @@ body.home-page .home-main {
 
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .split-home {
+    --hover-grow: 0%;
+  }
+
+  .split-half:hover .split-image,
+  .split-half:focus-visible .split-image {
+    filter: none;
   }
 }
 
