@@ -10,22 +10,21 @@ body.home-page .home-main {
 }
 
 .split-home {
-  --hover-grow: 6%;
-  --feather: 0px;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --hover-zoom: 1.05;
+  --feather: 3px;
+  display: flex;
   width: 100%;
   container-type: inline-size;
   min-height: max(30rem, calc(100svh - 9.75rem));
   overflow: hidden;
   background: var(--bg-hero);
   animation: page-fade 650ms ease-out both;
-  transition: grid-template-columns 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .split-half {
   position: relative;
   display: flex;
+  flex: 0 0 50%;
   min-width: 0;
   min-height: max(30rem, calc(100svh - 9.75rem));
   align-items: center;
@@ -47,30 +46,47 @@ body.home-page .home-main {
 
 .split-image {
   position: absolute;
-  z-index: 0;
   inset: 0;
   width: 100%;
   height: 100%;
   max-width: none;
   object-fit: cover;
-  transform: translateZ(0);
-  transition: filter 500ms ease;
+  transform: scale(1);
+  will-change: transform;
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.split-half.personal .split-image {
-  object-position: right center;
+/* Keep the feather stationary while the image itself zooms. */
+.split-image-wrap {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.split-half.personal .split-image-wrap {
   -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
   mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
 }
 
-.split-half.coder .split-image {
-  object-position: left center;
+.split-half.coder .split-image-wrap {
   -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
   mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
   -webkit-mask-repeat: no-repeat;
   mask-repeat: no-repeat;
+}
+
+.split-half.personal .split-image {
+  object-position: right center;
+  transform-origin: right center;
+}
+
+.split-half.coder .split-image {
+  object-position: left center;
+  transform-origin: left center;
 }
 
 .split-half.personal::after {
@@ -155,17 +171,14 @@ body.home-page .home-main {
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .split-home:has(.split-half.personal:is(:hover, :focus-visible)) {
-    grid-template-columns: calc(50% + var(--hover-grow)) calc(50% - var(--hover-grow));
+  .split-half.personal:hover .split-image,
+  .split-half.personal:focus-visible .split-image {
+    transform: scale(var(--hover-zoom));
   }
 
-  .split-home:has(.split-half.coder:is(:hover, :focus-visible)) {
-    grid-template-columns: calc(50% - var(--hover-grow)) calc(50% + var(--hover-grow));
-  }
-
-  .split-half:hover .split-image,
-  .split-half:focus-visible .split-image {
-    filter: brightness(1.03);
+  .split-half.coder:hover .split-image,
+  .split-half.coder:focus-visible .split-image {
+    transform: scale(var(--hover-zoom));
   }
 }
 
@@ -208,6 +221,9 @@ body.home-page .home-main {
 
   .portrait-left img {
     object-position: right center;
+  }
+
+  .portrait-left {
     -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
     mask-image: linear-gradient(to right, #000 0, #000 calc(100% - var(--feather)), transparent 100%);
     -webkit-mask-repeat: no-repeat;
@@ -216,6 +232,9 @@ body.home-page .home-main {
 
   .portrait-right img {
     object-position: left center;
+  }
+
+  .portrait-right {
     -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
     mask-image: linear-gradient(to right, transparent 0, #000 var(--feather), #000 100%);
     -webkit-mask-repeat: no-repeat;
@@ -303,13 +322,11 @@ body.home-page .home-main {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .split-home {
-    --hover-grow: 0%;
-  }
-
-  .split-half:hover .split-image,
-  .split-half:focus-visible .split-image {
-    filter: none;
+  .split-half.personal:hover .split-image,
+  .split-half.personal:focus-visible .split-image,
+  .split-half.coder:hover .split-image,
+  .split-half.coder:focus-visible .split-image {
+    transform: none;
   }
 }
 
