@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <rect width="720" height="480" fill="#e7efec"/>
+  <circle cx="360" cy="205" r="88" fill="#8da9a1"/>
+  <path d="M145 380h430" stroke="#235d59" stroke-linecap="round" stroke-width="14"/>
+  <text x="360" y="435" fill="#1c3447" font-family="Arial, sans-serif" font-size="28" text-anchor="middle">Project image placeholder</text>
+</svg>
