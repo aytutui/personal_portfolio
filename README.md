@@ -19,8 +19,8 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   └── navigation.js
 └── assets/
     └── images/
-        ├── personal-life-left.jpg
-        ├── future-coder-right.jpg
+        ├── split-left.jpg
+        ├── split-right.jpg
         ├── achievements/
         ├── project-1.svg
         ├── project-2.svg
@@ -33,9 +33,7 @@ Open `index.html` in a browser. No build step, framework, or server is required.
 
 Replace the bracketed prompts with your own writing and replace achievement/project placeholder images when ready.
 
-The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home portrait uses a mirrored, painterly version of the photo for its left half, blended with blue/periwinkle brush texture from the original painting; the right half remains the photo crop. The A/B comparison previews are also kept in `originals/`.
-
-To fine-tune the face seam, adjust `--left-shift-x`, `--left-shift-y`, `--left-scale`, `--right-shift-x`, `--right-shift-y`, and `--right-scale` in `css/pages.css`. Shift values use CSS pixels; scale values set the image height as a percentage of its panel.
+The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home page uses the supplied `split-left.jpg` painting and `split-right.jpg` photo exactly as provided; CSS aligns them at the center seam and fades only the outer edges.
 
 ## Color palette
 

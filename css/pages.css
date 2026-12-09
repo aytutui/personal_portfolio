@@ -1,82 +1,83 @@
+body.home-page {
+  --bg-hero: #e9e4de;
+  background: var(--bg-hero);
+}
+
+body.home-page .site-header,
+body.home-page .site-footer,
+body.home-page .home-main {
+  background: var(--bg-hero);
+}
+
 .split-home {
-  /* Scale values are image heights; shifts are CSS pixels. */
-  --left-shift-x: 0px;
-  --left-shift-y: 0px;
-  --left-scale: 100%;
-  --right-shift-x: 0px;
-  --right-shift-y: 0px;
-  --right-scale: 100%;
-  display: grid;
+  display: flex;
   width: 100%;
   min-height: max(30rem, calc(100svh - 9.75rem));
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
-  background: var(--color-background);
+  background: var(--bg-hero);
   animation: page-fade 650ms ease-out both;
 }
 
 .split-half {
   position: relative;
   display: flex;
+  flex: 0 0 50%;
   min-width: 0;
   min-height: max(30rem, calc(100svh - 9.75rem));
   align-items: center;
   overflow: hidden;
   isolation: isolate;
-  background-color: var(--color-background);
+  background-color: var(--bg-hero);
   color: inherit;
   text-decoration: none;
+  transform: translateZ(0);
 }
 
-.split-half::before,
 .split-half::after {
   position: absolute;
-  z-index: 0;
+  z-index: 1;
   inset: 0;
   content: "";
   pointer-events: none;
 }
 
-.split-half::before {
-  background-repeat: no-repeat;
-  transition: filter 350ms ease, transform 350ms ease;
+.split-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transform: translateZ(0);
+  transition: filter 500ms ease, transform 500ms ease;
 }
 
-.split-half::after {
-  z-index: 1;
-}
-
-.split-half.personal::before {
-  background-image: url("../assets/images/personal-life-left.jpg");
-  background-position: calc(100% + var(--left-shift-x)) calc(50% + var(--left-shift-y));
-  background-size: auto var(--left-scale);
+.split-half.personal .split-image {
+  object-position: right center;
   transform-origin: right center;
+}
+
+.split-half.coder .split-image {
+  object-position: left center;
+  transform-origin: left center;
 }
 
 .split-half.personal::after {
   background: linear-gradient(
     to right,
-    rgb(244 241 233 / 100%) 0%,
-    rgb(244 241 233 / 98%) 38%,
-    rgb(244 241 233 / 84%) 57%,
-    rgb(244 241 233 / 0%) 84%
+    var(--bg-hero) 0%,
+    color-mix(in srgb, var(--bg-hero) 82%, transparent) 18%,
+    transparent 42%
   );
-}
-
-.split-half.coder::before {
-  background-image: url("../assets/images/future-coder-right.jpg");
-  background-position: var(--right-shift-x) calc(50% + var(--right-shift-y));
-  background-size: auto var(--right-scale);
-  transform-origin: left center;
 }
 
 .split-half.coder::after {
   background: linear-gradient(
     to left,
-    rgb(251 250 246 / 100%) 0%,
-    rgb(251 250 246 / 98%) 38%,
-    rgb(251 250 246 / 84%) 57%,
-    rgb(251 250 246 / 0%) 84%
+    var(--bg-hero) 0%,
+    color-mix(in srgb, var(--bg-hero) 82%, transparent) 18%,
+    transparent 42%
   );
 }
 
@@ -117,7 +118,7 @@
   overflow-wrap: anywhere;
 }
 
-.split-portrait,
+.mobile-face,
 .split-actions {
   display: none;
 }
@@ -143,66 +144,80 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .split-half:hover::before,
-  .split-half:focus-visible::before {
-    filter: brightness(1.06);
-    transform: scale(1.025);
+  .split-half:hover .split-image,
+  .split-half:focus-visible .split-image {
+    filter: brightness(1.05);
+    transform: translateZ(0) scale(1.025);
   }
 }
 
 @media (max-width: 48rem) {
   .split-home {
-    align-content: start;
+    flex-direction: column;
     min-height: auto;
-    grid-template-columns: 1fr;
   }
 
   .split-half {
     display: none;
   }
 
-  .split-portrait {
-    position: relative;
-    display: grid;
-    width: min(100%, 32rem);
-    height: min(78vw, 48svh, 29rem);
-    min-height: 14rem;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-inline: auto;
+  .mobile-face {
+    display: flex;
+    width: 100%;
+    height: clamp(17rem, 76vw, 29rem);
     overflow: hidden;
-    background: var(--color-background);
+    background: var(--bg-hero);
   }
 
   .portrait-half {
-    display: block;
+    position: relative;
+    flex: 0 0 50%;
     min-width: 0;
-    background-repeat: no-repeat;
+    overflow: hidden;
   }
 
-  .portrait-left {
-    background-image: url("../assets/images/personal-life-left.jpg");
-    background-position: calc(100% + var(--left-shift-x)) calc(50% + var(--left-shift-y));
-    background-size: auto var(--left-scale);
-  }
-
-  .portrait-right {
-    background-image: url("../assets/images/future-coder-right.jpg");
-    background-position: var(--right-shift-x) calc(50% + var(--right-shift-y));
-    background-size: auto var(--right-scale);
-  }
-
-  .split-portrait::after {
+  .portrait-half img {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      to right,
-      var(--color-background) 0%,
-      transparent 13%,
-      transparent 87%,
-      var(--color-background) 100%
-    );
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+    transform: translateZ(0);
+  }
+
+  .portrait-left img {
+    object-position: right center;
+  }
+
+  .portrait-right img {
+    object-position: left center;
+  }
+
+  .portrait-left::after,
+  .portrait-right::after {
+    position: absolute;
+    inset: 0;
     content: "";
     pointer-events: none;
+  }
+
+  .portrait-left::after {
+    background: linear-gradient(
+      to right,
+      var(--bg-hero) 0%,
+      color-mix(in srgb, var(--bg-hero) 82%, transparent) 18%,
+      transparent 42%
+    );
+  }
+
+  .portrait-right::after {
+    background: linear-gradient(
+      to left,
+      var(--bg-hero) 0%,
+      color-mix(in srgb, var(--bg-hero) 82%, transparent) 18%,
+      transparent 42%
+    );
   }
 
   .split-actions {
