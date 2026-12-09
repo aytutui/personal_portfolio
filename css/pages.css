@@ -1,128 +1,125 @@
 .split-home {
+  /* Scale values are image heights; shifts are CSS pixels. */
+  --left-shift-x: 0px;
+  --left-shift-y: 0px;
+  --left-scale: 100%;
+  --right-shift-x: 0px;
+  --right-shift-y: 0px;
+  --right-scale: 100%;
   display: grid;
   width: 100%;
-  min-height: calc(100vh - 4.75rem - 5rem);
+  min-height: max(30rem, calc(100svh - 9.75rem));
   grid-template-columns: repeat(2, minmax(0, 1fr));
   overflow: hidden;
   background: var(--color-background);
   animation: page-fade 650ms ease-out both;
 }
 
-.split-home:has(.personal:hover) {
-  grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
-}
-
-.split-home:has(.coder:hover) {
-  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
-}
-
 .split-half {
   position: relative;
-  display: grid;
-  min-height: 28rem;
+  display: flex;
+  min-width: 0;
+  min-height: max(30rem, calc(100svh - 9.75rem));
   align-items: center;
   overflow: hidden;
-  transition: flex-basis 420ms ease, filter 420ms ease, transform 420ms ease;
-}
-
-.split-home:hover .split-half {
-  filter: saturate(0.92);
-}
-
-.split-home:hover .split-half:not(:hover) {
-  flex-basis: 42%;
-  filter: saturate(0.72);
-}
-
-.split-home .split-half:hover {
-  flex-basis: 58%;
-  filter: saturate(1);
-}
-
-.split-half.personal {
-  grid-template-columns: 54% 46%;
-  background: var(--color-background);
-}
-
-.split-half.coder {
-  grid-template-columns: 46% 54%;
-  background: var(--color-surface);
-  border-left: 1px solid var(--color-border);
-}
-
-.split-link {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
+  isolation: isolate;
+  background-color: var(--color-background);
   color: inherit;
   text-decoration: none;
 }
 
+.split-half::before,
+.split-half::after {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.split-half::before {
+  background-repeat: no-repeat;
+  transition: filter 350ms ease, transform 350ms ease;
+}
+
+.split-half::after {
+  z-index: 1;
+}
+
+.split-half.personal::before {
+  background-image: url("../assets/images/personal-life-left.jpg");
+  background-position: calc(100% + var(--left-shift-x)) calc(50% + var(--left-shift-y));
+  background-size: auto var(--left-scale);
+  transform-origin: right center;
+}
+
+.split-half.personal::after {
+  background: linear-gradient(
+    to right,
+    rgb(244 241 233 / 100%) 0%,
+    rgb(244 241 233 / 98%) 38%,
+    rgb(244 241 233 / 84%) 57%,
+    rgb(244 241 233 / 0%) 84%
+  );
+}
+
+.split-half.coder::before {
+  background-image: url("../assets/images/future-coder-right.jpg");
+  background-position: var(--right-shift-x) calc(50% + var(--right-shift-y));
+  background-size: auto var(--right-scale);
+  transform-origin: left center;
+}
+
+.split-half.coder::after {
+  background: linear-gradient(
+    to left,
+    rgb(251 250 246 / 100%) 0%,
+    rgb(251 250 246 / 98%) 38%,
+    rgb(251 250 246 / 84%) 57%,
+    rgb(251 250 246 / 0%) 84%
+  );
+}
+
 .split-content {
+  position: relative;
   z-index: 2;
-  padding: clamp(2rem, 6vw, 5.5rem);
+  width: min(52%, 24rem);
 }
 
 .personal .split-content {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: end;
-  width: min(100%, 28rem);
-  padding-left: clamp(2rem, 5vw, 5rem);
-  padding-right: 1.5rem;
+  margin-left: clamp(1.5rem, 5vw, 4.5rem);
+  text-align: left;
 }
 
 .coder .split-content {
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: end;
-  width: min(100%, 28rem);
-  padding-left: clamp(2rem, 5vw, 5rem);
-  padding-right: 1.5rem;
+  margin-right: clamp(1.5rem, 5vw, 4.5rem);
+  margin-left: auto;
+  text-align: right;
 }
 
 .split-half h1,
 .split-half h2 {
-  margin: 0 0 1rem;
+  margin: 0 0 0.9rem;
   color: var(--color-ink);
-  font-size: clamp(2.3rem, 4.2vw, 4.75rem);
+  font-size: clamp(1.55rem, 3vw, 3rem);
   font-weight: 750;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
+  line-height: 1.12;
   text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .split-half .subtitle {
-  max-width: 27rem;
   margin: 0;
   color: var(--color-muted);
-  font-size: clamp(1rem, 1.55vw, 1.3rem);
-  line-height: 1.45;
+  font-size: clamp(0.9rem, 1.25vw, 1.15rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
-.split-photo {
-  width: 100%;
-  height: 100%;
-  max-height: none;
-  object-fit: cover;
-  object-position: center;
-  filter: none;
-  transition: transform 420ms ease;
-}
-
-.personal .split-photo {
-  grid-column: 2;
-  grid-row: 1;
-  object-position: 58% center;
-}
-
-.coder .split-photo {
-  grid-column: 2;
-  grid-row: 1;
-  object-position: 48% center;
-}
-
-.split-half:hover .split-photo {
-  transform: scale(1.025);
+.split-portrait,
+.split-actions {
+  display: none;
 }
 
 .project-grid,
@@ -145,33 +142,116 @@
   max-width: 52rem;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .split-half:hover::before,
+  .split-half:focus-visible::before {
+    filter: brightness(1.06);
+    transform: scale(1.025);
+  }
+}
+
 @media (max-width: 48rem) {
   .split-home {
-    grid-template-columns: 1fr;
-  }
-
-  .split-home:has(.personal:hover),
-  .split-home:has(.coder:hover) {
+    align-content: start;
+    min-height: auto;
     grid-template-columns: 1fr;
   }
 
   .split-half {
-    min-height: 22rem;
+    display: none;
   }
 
-  .split-half.personal,
-  .split-half.coder {
-    grid-template-columns: 52% 48%;
+  .split-portrait {
+    position: relative;
+    display: grid;
+    width: min(100%, 32rem);
+    height: min(78vw, 48svh, 29rem);
+    min-height: 14rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-inline: auto;
+    overflow: hidden;
+    background: var(--color-background);
   }
 
-  .split-half.coder {
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
+  .portrait-half {
+    display: block;
+    min-width: 0;
+    background-repeat: no-repeat;
   }
 
-  .personal .split-content,
-  .coder .split-content {
-    justify-self: start;
+  .portrait-left {
+    background-image: url("../assets/images/personal-life-left.jpg");
+    background-position: calc(100% + var(--left-shift-x)) calc(50% + var(--left-shift-y));
+    background-size: auto var(--left-scale);
+  }
+
+  .portrait-right {
+    background-image: url("../assets/images/future-coder-right.jpg");
+    background-position: var(--right-shift-x) calc(50% + var(--right-shift-y));
+    background-size: auto var(--right-scale);
+  }
+
+  .split-portrait::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--color-background) 0%,
+      transparent 13%,
+      transparent 87%,
+      var(--color-background) 100%
+    );
+    content: "";
+    pointer-events: none;
+  }
+
+  .split-actions {
+    display: grid;
+    width: min(calc(100% - 2rem), 32rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 0 auto;
+    padding: 1rem 0 1.75rem;
+  }
+
+  .split-action {
+    display: flex;
+    min-height: 8rem;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.9rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink);
+    text-decoration: none;
+  }
+
+  .split-action:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary-hover);
+  }
+
+  .coder-action {
+    text-align: right;
+  }
+
+  .action-title {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: clamp(0.95rem, 4vw, 1.2rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .action-subtitle {
+    color: var(--color-muted);
+    font-size: clamp(0.72rem, 2.9vw, 0.85rem);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
   }
 
   .project-grid {
@@ -180,34 +260,6 @@
 }
 
 @media (max-width: 36rem) {
-  .split-home {
-    min-height: auto;
-  }
-
-  .split-half,
-  .split-half.personal,
-  .split-half.coder {
-    grid-template-columns: 58% 42%;
-    min-height: 20rem;
-  }
-
-  .split-half h1,
-  .split-half h2 {
-    font-size: clamp(1.75rem, 8vw, 2.5rem);
-  }
-
-  .split-content,
-  .personal .split-content,
-  .coder .split-content {
-    width: 100%;
-    padding: 1.25rem;
-  }
-
-  .split-half .subtitle {
-    max-width: 14rem;
-    font-size: 0.92rem;
-  }
-
   .project-grid,
   .achievement-grid {
     grid-template-columns: 1fr;
