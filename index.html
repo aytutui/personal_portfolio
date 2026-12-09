@@ -3,8 +3,11 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="The personal portfolio of Ayan Hajiyeva.">
+    <meta name="description" content="The personal and project portfolio of Ayan Hajiyeva.">
     <title>Ayan Hajiyeva | Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
@@ -23,24 +26,32 @@
         <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
           <ul>
             <li><a href="index.html" aria-current="page">Home</a></li>
-            <li><a href="about.html">About</a></li>
+            <li><a href="personal.html">Personal</a></li>
             <li><a href="projects.html">Projects</a></li>
+            <li><a href="about.html">About</a></li>
           </ul>
         </nav>
       </div>
     </header>
 
-    <main class="container page-content" id="main-content">
-      <section class="home-intro" aria-labelledby="page-title">
-        <div class="home-intro-copy">
-          <p class="eyebrow">Personal portfolio · SITE 1101</p>
-          <h1 id="page-title">Ayan Hajiyeva</h1>
-          <p class="intro-text">[WRITE A SHORT INTRODUCTION HERE]</p>
-          <a class="text-link" href="about.html">More about me <span aria-hidden="true">→</span></a>
-        </div>
-        <div class="profile-frame">
-          <img src="assets/images/profile.jpg" alt="Portrait of Ayan Hajiyeva" width="800" height="800">
-        </div>
+    <main class="home-main" id="main-content">
+      <section class="split-home" aria-label="Ayan Hajiyeva portfolio choices">
+        <article class="split-half personal">
+          <a class="split-link" href="personal.html" aria-label="Explore personal life and achievements"></a>
+          <div class="split-content">
+            <h1>personal life</h1>
+            <p class="subtitle">Dream big, explore more, and enjoy the little things.</p>
+          </div>
+          <img class="split-photo" src="assets/images/personal-life.jpg" alt="Painted portrait representing Ayan Hajiyeva's personal life" width="1320" height="447">
+        </article>
+        <article class="split-half coder">
+          <a class="split-link" href="projects.html" aria-label="Explore front end projects"></a>
+          <div class="split-content">
+            <h2>&lt; future coder &gt;</h2>
+            <p class="subtitle">Front end developer who writes clean, elegant and efficient code.</p>
+          </div>
+          <img class="split-photo" src="assets/images/future-coder.jpg" alt="Portrait representing Ayan Hajiyeva's future as a coder" width="1320" height="436">
+        </article>
       </section>
     </main>
 
@@ -49,10 +60,8 @@
         <p class="copyright">© 2026 Ayan Hajiyeva</p>
         <ul class="footer-links" aria-label="Social links">
           <li>
-            <a class="icon-link" href="https://github.com/your-username/your-repository" aria-label="GitHub repository (replace placeholder URL)">
-              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.23-1.65-1.23-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.2 3.26.92.1-.72.39-1.2.71-1.48-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.7 10.7 0 0 1 5.57 0c2.13-1.45 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/>
-              </svg>
+            <a class="icon-link" href="https://github.com/aytutui/personal_portfolio" aria-label="GitHub repository">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.23-1.65-1.23-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 1.7 2.62 1.2 3.26.92.1-.72.39-1.2.71-1.48-2.48-.28-5.09-1.24-5.09-5.52 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.06 1.15a10.7 10.7 0 0 1 5.57 0c2.13-1.45 3.06-1.15 3.06-1.15.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.29-2.61 5.23-5.1 5.5.4.35.76 1.03.76 2.08v3.11c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z"/></svg>
             </a>
           </li>
         </ul>

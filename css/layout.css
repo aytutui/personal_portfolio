@@ -5,9 +5,9 @@
 
 .site-header {
   position: relative;
-  z-index: 1;
+  z-index: 10;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: rgb(251 250 246 / 96%);
 }
 
 .header-inner {
@@ -20,7 +20,14 @@
 
 .page-content {
   flex: 1;
-  padding-block: clamp(3rem, 8vw, 6.5rem);
+  width: 100%;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.home-main {
+  display: flex;
+  flex: 1;
+  padding: 0;
 }
 
 .site-footer {
@@ -34,10 +41,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 1.5rem;
-}
-
-.footer-inner p {
-  margin: 0;
 }
 
 @media (max-width: 42rem) {

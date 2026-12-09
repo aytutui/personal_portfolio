@@ -1,12 +1,13 @@
 # Ayan Hajiyeva — Personal Portfolio
 
-A lightweight, static portfolio foundation for the SITE 1101 course. It uses plain HTML, CSS, and JavaScript and can be hosted on GitHub Pages. Personal details remain clearly marked placeholders until Ayan writes them.
+A static, original portfolio concept for the SITE 1101 course. It uses plain HTML, CSS, and JavaScript and can be hosted on GitHub Pages. Personal details remain clearly marked placeholders until Ayan writes them.
 
 ## Project structure
 
 ```text
 .
 ├── index.html
+├── personal.html
 ├── about.html
 ├── projects.html
 ├── css/
@@ -18,7 +19,9 @@ A lightweight, static portfolio foundation for the SITE 1101 course. It uses pla
 │   └── navigation.js
 └── assets/
     └── images/
-        ├── profile.jpg
+        ├── personal-life.jpg
+        ├── future-coder.jpg
+        ├── achievements/
         ├── project-1.svg
         ├── project-2.svg
         └── project-3.svg
@@ -28,7 +31,7 @@ A lightweight, static portfolio foundation for the SITE 1101 course. It uses pla
 
 Open `index.html` in a browser. No build step, framework, or server is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
-Replace the bracketed prompts with your own writing and update the placeholder GitHub profile link in each page footer when ready.
+Replace the bracketed prompts with your own writing and replace achievement/project placeholder images when ready.
 
 ## Profile photo
 
@@ -36,4 +39,4 @@ Replace `assets/images/profile.jpg` with a square photo, preferably at least 800
 
 ## Color palette
 
-The site uses a calm deep-navy, soft off-white, muted teal, and slate palette. Shared colors and design tokens are defined in `css/base.css`.
+The site uses Poppins from Google Fonts, with a soft off-white/beige background, dark charcoal text, and a periwinkle blue accent. Shared colors and design tokens are defined in `css/base.css`.

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480">
+  <rect width="720" height="480" fill="#e8edf7"/>
+  <path d="M360 105l40 80 88 13-64 62 15 88-79-42-79 42 15-88-64-62 88-13z" fill="#5f73a8"/>
+  <text x="360" y="410" fill="#302f2d" font-family="Poppins,Arial,sans-serif" font-size="26" text-anchor="middle">Achievement photo placeholder</text>
+</svg>
