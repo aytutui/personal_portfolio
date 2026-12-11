@@ -9,6 +9,19 @@ body.home-page .home-main {
   background: var(--bg-hero);
 }
 
+.home-main {
+  flex-direction: column;
+}
+
+.home-summary {
+  margin: 0;
+  padding: 0.65rem 1rem 0.9rem;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
 .split-home {
   --hover-zoom: 1.05;
   --feather: 3px;
