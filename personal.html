@@ -15,6 +15,7 @@
     <link rel="stylesheet" href="css/personal.css">
     <script src="js/navigation.js" defer></script>
     <script src="js/counter.js" defer></script>
+    <script src="js/cards.js" defer></script>
   </head>
   <body class="personal-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -56,9 +57,9 @@
                   <circle cx="16" cy="16" r="3"></circle>
                 </svg>
               </span>
-              <time class="timeline-period" datetime="P7Y">Age 5 to 12</time>
-              <h3>Music school No. 7</h3>
-              <p>I started playing the piano when I was 5. I studied at Music School No. 7 for seven years and finished the full seven-year program at 12.</p>
+              <span class="timeline-period">2014-2021</span>
+              <h3>Music school</h3>
+              <p>Music School No. 7 named after H. Sarabski, piano (fortepiano) class. I studied from 2014 to 2021 and received excellent (5) marks in piano, solfeggio, Azerbaijani music literature and general music literature.</p>
             </article>
           </li>
           <li class="timeline-entry" data-reveal>
@@ -83,10 +84,10 @@
                   <path d="M21 5.5c-3-1.2-6-.7-9 1.5v13c3-2.2 6-2.7 9-1.5z"></path>
                 </svg>
               </span>
-              <span class="timeline-period"><span class="personal-placeholder">[YEAR]</span></span>
-              <h3>Finished 11th grade with honors</h3>
-              <p>I finished 11th grade with a red certificate (certificate of excellence).</p>
-              <p class="timeline-note"><span class="personal-placeholder">[SCHOOL NAME]</span></p>
+              <time class="timeline-period" datetime="2025-05-03">May 3, 2025</time>
+              <h3>SAT</h3>
+              <p>I took the SAT in 11th grade and scored 1400.</p>
+              <a class="score-jump" href="#stat-sat" data-score-link="sat">see score</a>
             </article>
           </li>
           <li class="timeline-entry" data-reveal>
@@ -97,9 +98,9 @@
                   <path d="M21 5.5c-3-1.2-6-.7-9 1.5v13c3-2.2 6-2.7 9-1.5z"></path>
                 </svg>
               </span>
-              <span class="timeline-period"><span class="personal-placeholder">[YEAR]</span></span>
-              <h3>SAT</h3>
-              <p>I took the SAT and scored 1400.</p>
+              <time class="timeline-period" datetime="2026">2026</time>
+              <h3>Young Talents Liceum</h3>
+              <p>I finished 11th grade in 2026 with a red certificate (certificate of excellence).</p>
             </article>
           </li>
           <li class="timeline-entry" data-reveal>
@@ -111,9 +112,10 @@
                   <path d="M22 9v6"></path>
                 </svg>
               </span>
-              <span class="timeline-period"><span class="personal-placeholder">[YEAR]</span></span>
+              <time class="timeline-period" datetime="2026">2026</time>
               <h3>ADA University</h3>
-              <p>I got into ADA University through the DIM exam and now I study Computer Science.</p>
+              <p>I was admitted through the DIM exam and study Computer Science.</p>
+              <a class="score-jump" href="#stat-dim" data-score-link="dim">see score</a>
             </article>
           </li>
         </ol>
@@ -124,22 +126,77 @@
           <h2 id="numbers-title">By the numbers</h2>
         </div>
         <div class="stats-grid">
-          <article class="stat-card" data-reveal>
-            <h3 class="stat-value"><span data-count="645.9" data-decimals="1">645.9</span></h3>
-            <p class="stat-label">DIM admission score</p>
-            <small class="stat-note">Buraxılış 282.3 + Blok 363.6</small>
+          <article class="stat-card" id="stat-dim" data-reveal>
+            <h3 class="stat-title">DIM</h3>
+            <button class="stat-card-toggle" type="button" aria-expanded="false" aria-controls="details-dim">
+              <span class="stat-label">Admission score</span>
+              <span class="stat-value"><span data-count="645.9" data-decimals="1">645.9</span></span>
+              <span class="stat-hint"><span class="hint-icon" aria-hidden="true">+</span> click to see details</span>
+            </button>
+            <div class="stat-details" id="details-dim" aria-hidden="true" inert>
+              <div class="stat-details-inner">
+                <div class="score-bars" role="group" aria-label="DIM score components">
+                  <div class="score-bar-row">
+                    <span>Buraxılış: 282.3</span>
+                    <span class="score-bar-track" aria-hidden="true"><span class="score-bar-fill" data-bar-value="282.3"></span></span>
+                  </div>
+                  <div class="score-bar-row">
+                    <span>Blok: 363.6</span>
+                    <span class="score-bar-track" aria-hidden="true"><span class="score-bar-fill" data-bar-value="363.6"></span></span>
+                  </div>
+                </div>
+                <p class="score-sum">282.3 + 363.6 = 645.9</p>
+              </div>
+            </div>
           </article>
-          <article class="stat-card" data-reveal>
-            <h3 class="stat-value"><span data-count="1400" data-decimals="0">1400</span></h3>
-            <p class="stat-label">SAT score</p>
+          <article class="stat-card" id="stat-sat" data-reveal>
+            <h3 class="stat-title">SAT</h3>
+            <button class="stat-card-toggle" type="button" aria-expanded="false" aria-controls="details-sat">
+              <span class="stat-label">May 3, 2025, 11th grade</span>
+              <span class="stat-value"><span data-count="1400" data-decimals="0">1400</span></span>
+              <span class="stat-hint"><span class="hint-icon" aria-hidden="true">+</span> click to see details</span>
+            </button>
+            <div class="stat-details" id="details-sat" aria-hidden="true" inert>
+              <div class="stat-details-inner">
+                <div class="score-bars" role="group" aria-label="SAT score components">
+                  <div class="score-bar-row">
+                    <span>Math 770</span>
+                    <span class="score-bar-track" aria-hidden="true"><span class="score-bar-fill" data-bar-value="770"></span></span>
+                  </div>
+                  <div class="score-bar-row">
+                    <span>Reading and Writing 630</span>
+                    <span class="score-bar-track" aria-hidden="true"><span class="score-bar-fill" data-bar-value="630"></span></span>
+                  </div>
+                </div>
+                <p class="score-sum">770 + 630 = 1400</p>
+              </div>
+            </div>
           </article>
-          <article class="stat-card" data-reveal>
-            <h3 class="stat-value"><span data-count="7" data-decimals="0">7</span> <span class="stat-unit">years</span></h3>
-            <p class="stat-label">of piano at music school</p>
+          <article class="stat-card" id="stat-piano" data-reveal>
+            <h3 class="stat-title"><span data-count="7" data-decimals="0">7</span> <span class="stat-unit">years</span></h3>
+            <button class="stat-card-toggle" type="button" aria-expanded="false" aria-controls="details-piano">
+              <span class="stat-label">of piano at music school</span>
+              <span class="stat-hint"><span class="hint-icon" aria-hidden="true">+</span> click to see details</span>
+            </button>
+            <div class="stat-details" id="details-piano" aria-hidden="true" inert>
+              <div class="stat-details-inner">
+                <p>Music School No. 7, 2014 to 2021</p>
+                <p>Excellent (5) marks in piano, solfeggio, Azerbaijani music literature and general music literature.</p>
+                <p class="piano-memory">[ADD A FAVORITE PIECE OR A MEMORY]</p>
+              </div>
+            </div>
           </article>
-          <article class="stat-card stat-card-text" data-reveal>
-            <h3 class="stat-value">Red certificate</h3>
-            <p class="stat-label">11th grade, finished with honors</p>
+          <article class="stat-card stat-card-text" id="stat-certificate" data-reveal>
+            <h3 class="stat-title">Red certificate</h3>
+            <button class="stat-card-toggle" type="button" aria-expanded="false" aria-controls="details-certificate">
+              <span class="stat-label">11th grade, finished with honors</span>
+              <span class="stat-hint"><span class="hint-icon" aria-hidden="true">+</span> click to see details</span>
+            </button>
+            <div class="stat-details" id="details-certificate" aria-hidden="true" inert>
+              <div class="stat-details-inner">
+                <p>Young Talents Liceum, 2026</p>
+              </div>
+            </div>
           </article>
         </div>
       </section>
@@ -149,38 +206,67 @@
           <h2 id="achievements-title">Achievements</h2>
         </div>
         <div class="personal-gallery">
-          <!-- Copy an article to add another achievement card. Update its time, title, description, image, and alt text. -->
+          <!-- Copy an article to add a gallery card; update its image, alt text, data, title, year, and description. -->
           <article class="personal-gallery-card" data-reveal>
-            <img src="assets/images/achievements/music-school.jpg" alt="Placeholder image for Music school graduation" width="720" height="480">
-            <div class="personal-gallery-content">
-              <span class="gallery-year"><span class="personal-placeholder">[YEAR]</span></span>
-              <h3>Music school graduation</h3>
-              <p><span class="personal-placeholder">[DESCRIPTION]</span></p>
-            </div>
+            <button class="gallery-open" type="button" data-lightbox-trigger data-image="assets/images/achievements/music-school.jpg" data-alt="Music school graduation certificate" data-title="Music school graduation" data-year="2021" data-description="I studied piano (fortepiano) at Music School No. 7 named after H. Sarabski from 2014 to 2021.">
+              <span class="gallery-image-frame"><img src="assets/images/achievements/music-school.jpg" alt="Music school graduation certificate" width="1169" height="826"></span>
+              <span class="personal-gallery-content">
+                <span class="gallery-year">2021</span>
+                <span class="gallery-title">Music school graduation</span>
+                <span class="gallery-description">I studied piano (fortepiano) at Music School No. 7 named after H. Sarabski from 2014 to 2021.</span>
+              </span>
+            </button>
           </article>
           <article class="personal-gallery-card" data-reveal>
-            <img src="assets/images/achievements/certificate.jpg" alt="Placeholder image for Red certificate" width="720" height="480">
-            <div class="personal-gallery-content">
-              <span class="gallery-year"><span class="personal-placeholder">[YEAR]</span></span>
-              <h3>Red certificate</h3>
-              <p><span class="personal-placeholder">[DESCRIPTION]</span></p>
-            </div>
+            <button class="gallery-open" type="button" data-lightbox-trigger data-image="assets/images/achievements/certificate.jpg" data-alt="Certificate of excellence cover" data-title="Red certificate" data-year="2026" data-description="I finished 11th grade with a red certificate (certificate of excellence).">
+              <span class="gallery-image-frame"><img src="assets/images/achievements/certificate.jpg" alt="Certificate of excellence cover" width="1121" height="1600"></span>
+              <span class="personal-gallery-content">
+                <span class="gallery-year">2026</span>
+                <span class="gallery-title">Red certificate</span>
+                <span class="gallery-description">I finished 11th grade with a red certificate (certificate of excellence).</span>
+              </span>
+            </button>
           </article>
           <article class="personal-gallery-card" data-reveal>
-            <img src="assets/images/achievements/ada.jpg" alt="Placeholder image for ADA University admission" width="720" height="480">
-            <div class="personal-gallery-content">
-              <span class="gallery-year"><span class="personal-placeholder">[YEAR]</span></span>
-              <h3>ADA University admission</h3>
-              <p><span class="personal-placeholder">[DESCRIPTION]</span></p>
-            </div>
+            <button class="gallery-open" type="button" data-lightbox-trigger data-image="assets/images/achievements/sat.jpg" data-alt="SAT score report" data-title="SAT 1400" data-year="2025" data-description="I took the SAT on May 3, 2025, in 11th grade and scored 1400.">
+              <span class="gallery-image-frame"><img src="assets/images/achievements/sat.jpg" alt="SAT score report" width="1320" height="1169"></span>
+              <span class="personal-gallery-content">
+                <span class="gallery-year">2025</span>
+                <span class="gallery-title">SAT 1400</span>
+                <span class="gallery-description">I took the SAT on May 3, 2025, in 11th grade and scored 1400.</span>
+              </span>
+            </button>
+          </article>
+          <article class="personal-gallery-card" data-reveal>
+            <button class="gallery-open" type="button" data-lightbox-trigger data-image="assets/images/achievements/ada.jpg" data-alt="ADA University admission photo" data-title="ADA University admission" data-year="2026" data-description="I was admitted to ADA University through the DIM exam in 2026 and study Computer Science.">
+              <span class="gallery-image-frame"><img src="assets/images/achievements/ada.jpg" alt="ADA University admission photo" width="1287" height="1010"></span>
+              <span class="personal-gallery-content">
+                <span class="gallery-year">2026</span>
+                <span class="gallery-title">ADA University admission</span>
+                <span class="gallery-description">I was admitted to ADA University through the DIM exam in 2026 and study Computer Science.</span>
+              </span>
+            </button>
           </article>
         </div>
+        <p class="gallery-note">Documents are shared with personal details hidden.</p>
       </section>
 
       <section class="personal-closing" data-reveal aria-label="Next learning goal">
         <p><span class="personal-placeholder">[WRITE ONE SENTENCE ABOUT WHAT YOU WANT TO LEARN NEXT]</span></p>
       </section>
     </main>
+
+    <dialog class="achievement-lightbox" aria-labelledby="lightbox-title" aria-describedby="lightbox-description">
+      <div class="lightbox-inner">
+        <button class="lightbox-close" type="button" aria-label="Close image viewer">&times;</button>
+        <img class="lightbox-image" src="" alt="">
+        <div class="lightbox-caption">
+          <p class="lightbox-year"></p>
+          <h2 id="lightbox-title"></h2>
+          <p id="lightbox-description"></p>
+        </div>
+      </div>
+    </dialog>
 
     <footer class="site-footer">
       <div class="container footer-inner">
