@@ -15,6 +15,7 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── layout.css
 │   ├── components.css
 │   ├── pages.css
+│   ├── about.css
 │   ├── personal.css
 │   └── projects.css
 ├── js/
@@ -26,6 +27,7 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
     └── images/
         ├── split-left.jpg
         ├── split-right.jpg
+        ├── profile.jpg
         ├── projects/
         │   ├── project-1.jpg
         │   ├── project-2.jpg
@@ -45,6 +47,8 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 ```
 
 The Projects page uses the downloaded thumbnails in `assets/images/projects/` and an accessible JavaScript detail dialog. The unused legacy placeholders `assets/images/project-1.svg`, `assets/images/project-2.svg`, and `assets/images/project-3.svg` are kept in the repository.
+
+The About page styles are in `css/about.css`. Its portrait uses `assets/images/split-right.jpg` because `assets/images/profile.jpg` is still a placeholder.
 
 ## Run locally
 
