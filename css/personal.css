@@ -1,0 +1,328 @@
+.personal-main {
+  width: min(calc(100% - 2.5rem), var(--content-width));
+  margin-inline: auto;
+  padding-block: clamp(3rem, 7vw, 5.5rem);
+}
+
+.personal-hero {
+  max-width: 48rem;
+  margin-bottom: clamp(3rem, 7vw, 5rem);
+}
+
+.personal-hero h1 {
+  margin-bottom: 0.7rem;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+
+.personal-intro {
+  margin-bottom: 0;
+  color: var(--color-muted);
+  font-size: clamp(1.05rem, 2vw, 1.3rem);
+}
+
+.personal-section + .personal-section {
+  margin-top: clamp(4rem, 8vw, 6.5rem);
+}
+
+.personal-section-heading {
+  margin-bottom: 1.75rem;
+}
+
+.personal-section-heading h2 {
+  margin-bottom: 0;
+  font-size: clamp(1.7rem, 3.8vw, 2.4rem);
+  letter-spacing: -0.04em;
+}
+
+.timeline-list {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.timeline-list::before {
+  position: absolute;
+  top: 1.35rem;
+  bottom: 1.35rem;
+  left: 1.375rem;
+  width: 2px;
+  background: var(--color-border);
+  content: "";
+}
+
+.timeline-entry {
+  position: relative;
+  margin-bottom: 1.25rem;
+  padding-left: 3.75rem;
+}
+
+.timeline-entry:last-child {
+  margin-bottom: 0;
+}
+
+.timeline-card {
+  position: relative;
+  min-width: 0;
+  padding: 1.4rem 1.55rem 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 0.45rem 1.5rem rgb(48 47 45 / 5%);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.timeline-icon {
+  position: absolute;
+  z-index: 1;
+  top: 1.15rem;
+  left: -3.75rem;
+  display: grid;
+  width: 2.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-soft-accent);
+  color: var(--color-primary);
+}
+
+.timeline-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.timeline-period,
+.gallery-year {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.65rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: var(--color-soft-accent);
+  color: var(--color-primary-hover);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.timeline-card h3 {
+  margin: 0.8rem 0 0.45rem;
+  font-size: clamp(1.15rem, 2.4vw, 1.4rem);
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.timeline-card p {
+  margin: 0;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+
+.timeline-card .timeline-note {
+  margin-top: 0.65rem;
+}
+
+.personal-placeholder {
+  display: inline-block;
+  padding: 0.08rem 0.35rem;
+  border: 1px dashed var(--color-primary);
+  border-radius: 0.3rem;
+  background: var(--color-soft-accent);
+  color: var(--color-primary-hover);
+  font-size: 0.9em;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.stat-card {
+  display: flex;
+  min-width: 0;
+  min-height: 12rem;
+  flex-direction: column;
+  padding: 1.35rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: 0 0.45rem 1.5rem rgb(48 47 45 / 5%);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.stat-value {
+  margin: 0;
+  color: var(--color-primary-hover);
+  font-size: clamp(1.9rem, 3.6vw, 2.8rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.stat-unit {
+  font-size: 0.55em;
+  font-weight: 600;
+}
+
+.stat-card-text .stat-value {
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+}
+
+.stat-label {
+  margin: 0.7rem 0 0;
+  color: var(--color-muted);
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.stat-note {
+  margin-top: auto;
+  padding-top: 0.8rem;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.personal-gallery {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.personal-gallery-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+.personal-gallery-card img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: var(--color-soft-accent);
+}
+
+.personal-gallery-content {
+  padding: 1.2rem 1.3rem 1.45rem;
+}
+
+.personal-gallery-content h3 {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.15rem;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.personal-gallery-content p {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.personal-closing {
+  margin-top: clamp(4rem, 8vw, 6.5rem);
+  padding: clamp(1.35rem, 4vw, 2.25rem);
+  border-left: 4px solid var(--color-primary);
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  background: var(--color-soft-accent);
+}
+
+.personal-closing p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-reveal].is-pending {
+  opacity: 0;
+  transform: translateY(0.8rem);
+}
+
+[data-reveal].is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 600ms ease, transform 600ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-card:hover,
+  .stat-card:hover,
+  .personal-gallery-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card);
+  }
+}
+
+@media (max-width: 64rem) {
+  .stats-grid,
+  .personal-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 42rem) {
+  .personal-main {
+    width: min(calc(100% - 2rem), var(--content-width));
+    padding-block: 2.5rem 3.5rem;
+  }
+
+  .personal-hero {
+    margin-bottom: 3.5rem;
+  }
+
+  .timeline-entry {
+    padding-left: 3.2rem;
+  }
+
+  .timeline-list::before {
+    left: 1.125rem;
+  }
+
+  .timeline-icon {
+    left: -3.2rem;
+    width: 2.25rem;
+  }
+
+  .timeline-card {
+    padding: 1.1rem 1.05rem 1.25rem;
+  }
+
+  .stats-grid {
+    gap: 0.75rem;
+  }
+
+  .stat-card {
+    min-height: 10.5rem;
+    padding: 1rem;
+  }
+
+  .personal-gallery {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal].is-pending,
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .timeline-card:hover,
+  .stat-card:hover,
+  .personal-gallery-card:hover {
+    transform: none;
+  }
+}

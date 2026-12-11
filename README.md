@@ -14,14 +14,23 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── base.css
 │   ├── layout.css
 │   ├── components.css
-│   └── pages.css
+│   ├── pages.css
+│   └── personal.css
 ├── js/
-│   └── navigation.js
+│   ├── navigation.js
+│   └── counter.js
 └── assets/
     └── images/
         ├── split-left.jpg
         ├── split-right.jpg
         ├── achievements/
+        │   ├── achievement-1.svg
+        │   ├── achievement-2.svg
+        │   ├── achievement-3.svg
+        │   ├── achievement-4.svg
+        │   ├── ada.jpg
+        │   ├── certificate.jpg
+        │   └── music-school.jpg
         ├── project-1.svg
         ├── project-2.svg
         └── project-3.svg
