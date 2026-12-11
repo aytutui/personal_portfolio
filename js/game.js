@@ -6,13 +6,26 @@ const FIXED_STEP = 1 / 120;
 const GRAVITY = 1_650;
 const JUMP_SPEED = 760;
 const MOVE_SPEED = 290;
+const DASH_SPEED = 640;
+const DASH_DURATION_MS = 170;
+const DASH_COOLDOWN_MS = 850;
 const COYOTE_MS = 110;
 const JUMP_BUFFER_MS = 125;
 const PLAYER_WIDTH = 34;
 const PLAYER_HEIGHT = 42;
+const MAX_PARTICLES = 140;
+const MAX_GHOST_SAMPLES = 6_000;
+const COMBO_WINDOW_MS = 2_500;
+const ACCESSORY_COSTS = { headphones: 5, glasses: 10 };
 const STORAGE_KEYS = {
   bestTime: "ayanObbyBestTime",
   muted: "ayanObbyMuted",
+  wallet: "ayanObbyWallet",
+  accessories: "ayanObbyAccessories",
+  equipped: "ayanObbyEquipped",
+  goldenNotes: "ayanObbyGoldenNotes",
+  chill: "ayanObbyChillMode",
+  ghost: "ayanObbyBestGhost",
 };
 const NOTE_FREQUENCIES = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33];
 const COLORS = {
@@ -33,7 +46,7 @@ const startPanel = document.querySelector("#game-start");
 const gameScreen = document.querySelector("#game-screen");
 const gameStage = document.querySelector("#game-stage");
 const canvas = document.querySelector("#game-canvas");
-const context = canvas.getContext("2d");
+let context = canvas.getContext("2d");
 const playButton = document.querySelector("#play-button");
 const playAgainButton = document.querySelector("#play-again-button");
 const startMuteButton = document.querySelector("#start-mute-button");
@@ -48,6 +61,7 @@ const stageLabel = document.querySelector("#stage-label");
 const timerLabel = document.querySelector("#timer-label");
 const respawnLabel = document.querySelector("#respawn-label");
 const coinLabel = document.querySelector("#coin-label");
+const goldNoteLabel = document.querySelector("#gold-note-label");
 const bestTimeStart = document.querySelector("#best-time-start");
 const factCopy = document.querySelector("#fact-copy");
 const finalFact = document.querySelector("#final-fact");
@@ -57,14 +71,45 @@ const visitorCount = document.querySelector("#visitor-count");
 const finalConfetti = document.querySelector("#final-confetti");
 const gameStatus = document.querySelector("#game-status");
 const touchButtons = document.querySelectorAll("[data-control]");
+const accessoryButtons = document.querySelectorAll("[data-accessory]");
+const avatarPreview = document.querySelector("#avatar-preview");
+const avatarPreviewContext = avatarPreview.getContext("2d");
+const walletCount = document.querySelector("#wallet-count");
+const chillToggle = document.querySelector("#chill-toggle");
+const medalLine = document.querySelector("#medal-line");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+let storageWarningShown = false;
 let mode = "start";
 let stageIndex = 0;
 let level = null;
 let runtimePlatforms = [];
 let runtimeHazards = [];
 let runtimeCoins = [];
+let runtimeSwitches = [];
+let runtimeGoldenNote = null;
+let runtimeWindZones = [];
+let runtimeBonusCoins = [];
+let particles = [];
+let floatingTexts = [];
+let runSamples = [];
+let bestGhost = readStoredJSON(STORAGE_KEYS.ghost, []);
+let checkpointPlatformId = null;
+let activePlatformGroup = "if";
+let pianoPatternIndex = 0;
+let pianoBonusShown = false;
+let bossGateNotified = false;
+let goldenNotes = new Set(readStoredJSON(STORAGE_KEYS.goldenNotes, []));
+let ownedAccessories = new Set(readStoredJSON(STORAGE_KEYS.accessories, ["none"]));
+let equippedAccessory = readPreference(STORAGE_KEYS.equipped) || "none";
+let walletCoins = Math.max(0, Number(readPreference(STORAGE_KEYS.wallet)) || 0);
+let chillMode = readPreference(STORAGE_KEYS.chill) === "true";
+let runCoins = 0;
+let comboCount = 0;
+let lastCoinAt = -Infinity;
+let ghostSampleElapsed = 0;
+let screenShake = 0;
+let avatarClock = 0;
 let player = null;
 let cameraX = 0;
 let cameraY = 0;
@@ -81,7 +126,7 @@ let respawnCount = 0;
 let points = 0;
 let currentHudSecond = -1;
 let currentHudStage = -1;
-let storageWarningShown = false;
+let currentHudNotes = -1;
 let muted = readPreference(STORAGE_KEYS.muted) === "true";
 let audioContext = null;
 let lastLandedPlatform = null;
@@ -93,6 +138,8 @@ if (gameStatus && bestTimeStart && gameMuteButton && startMuteButton) {
   finalFact.textContent = FINAL_FACT;
   updateMuteButtons();
   updateBestTimeLabels();
+  chillToggle.checked = chillMode;
+  updateCustomizer();
 }
 
 function showStatus(message) {
@@ -120,12 +167,93 @@ function readPreference(key) {
   }
 }
 
+function readStoredJSON(key, fallback) {
+  const serialized = readPreference(key);
+  if (!serialized) {
+    return fallback;
+  }
+  try {
+    const value = JSON.parse(serialized);
+    return Array.isArray(value) ? value : fallback;
+  } catch {
+    showStatus(`Saved game data for ${key} could not be read.`);
+    return fallback;
+  }
+}
+
 function savePreference(key, value) {
   try {
     window.localStorage.setItem(key, value);
   } catch {
     showStorageWarning();
   }
+}
+
+function saveSet(key, values) {
+  savePreference(key, JSON.stringify([...values]));
+}
+
+function updateCustomizer() {
+  walletCount.textContent = String(walletCoins);
+  chillToggle.checked = chillMode;
+  for (const button of accessoryButtons) {
+    const accessory = button.dataset.accessory;
+    const equipped = equippedAccessory === accessory;
+    const owned = ownedAccessories.has(accessory)
+      || (accessory === "crown" && goldenNotes.size >= LEVELS.length);
+    if (accessory === "crown" && owned) {
+      ownedAccessories.add("crown");
+      saveSet(STORAGE_KEYS.accessories, ownedAccessories);
+    }
+
+    button.setAttribute("aria-pressed", String(equipped));
+    if (equipped) {
+      button.textContent = `${accessoryLabel(accessory)} · equipped`;
+      button.disabled = false;
+    } else if (owned) {
+      button.textContent = accessoryLabel(accessory);
+      button.disabled = false;
+    } else if (accessory === "crown") {
+      button.textContent = `Tiny crown · ${goldenNotes.size} / ${LEVELS.length} golden notes`;
+      button.disabled = true;
+    } else {
+      const cost = ACCESSORY_COSTS[accessory];
+      button.textContent = `${accessoryLabel(accessory)} · ${cost} coins`;
+      button.disabled = walletCoins < cost;
+    }
+  }
+  drawAvatarPreview();
+}
+
+function accessoryLabel(accessory) {
+  return {
+    none: "None",
+    headphones: "Headphones",
+    glasses: "Code glasses",
+    crown: "Tiny crown",
+  }[accessory] ?? "None";
+}
+
+function equipOrBuyAccessory(accessory) {
+  if (accessory === "crown" && goldenNotes.size < LEVELS.length) {
+    showStatus("Collect all four golden notes to unlock the crown.");
+    return;
+  }
+  if (!ownedAccessories.has(accessory)) {
+    const cost = ACCESSORY_COSTS[accessory];
+    if (!cost || walletCoins < cost) {
+      showStatus(`Collect more coins to unlock ${accessoryLabel(accessory).toLowerCase()}.`);
+      return;
+    }
+    walletCoins -= cost;
+    ownedAccessories.add(accessory);
+    savePreference(STORAGE_KEYS.wallet, String(walletCoins));
+    saveSet(STORAGE_KEYS.accessories, ownedAccessories);
+  }
+  equippedAccessory = accessory;
+  savePreference(STORAGE_KEYS.equipped, equippedAccessory);
+  updateCustomizer();
+  showStatus(`${accessoryLabel(accessory)} equipped.`);
 }
 
 function readBestTime() {
@@ -213,6 +341,40 @@ function playPianoNote(platformId) {
   oscillator.stop(now + 0.23);
 }
 
+function playTone(frequency, duration = 0.12, waveform = "sine", volume = 0.09) {
+  if (muted || !audioContext || audioContext.state !== "running") {
+    return;
+  }
+  const oscillator = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  const now = audioContext.currentTime;
+  oscillator.type = waveform;
+  oscillator.frequency.value = frequency;
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+  oscillator.connect(gain);
+  gain.connect(audioContext.destination);
+  oscillator.addEventListener("ended", () => {
+    oscillator.disconnect();
+    gain.disconnect();
+  }, { once: true });
+  oscillator.start(now);
+  oscillator.stop(now + duration + 0.02);
+}
+
+function playEffect(effect) {
+  const notes = {
+    jump: [440, 0.09, "triangle"],
+    dash: [330, 0.13, "sawtooth"],
+    coin: [660, 0.11, "sine"],
+    stomp: [180, 0.12, "triangle"],
+    checkpoint: [523.25, 0.25, "sine"],
+  };
+  const [frequency, duration, waveform] = notes[effect] ?? notes.jump;
+  playTone(frequency, duration, waveform, effect === "dash" ? 0.045 : 0.08);
+}
+
 function hashString(value) {
   let hash = 0;
   for (let index = 0; index < value.length; index += 1) {
@@ -225,15 +387,29 @@ function setupStage(index) {
   stageIndex = index;
   level = LEVELS[stageIndex];
   stageTime = 0;
-  runtimePlatforms = level.platforms.map((platform) => ({
+  runtimePlatforms = level.platforms.map((platform, index) => ({
     ...platform,
+    index,
     baseX: platform.x,
     baseY: platform.y,
     previousX: platform.x,
-    visible: true,
+    visible: !platform.group || platform.group === (level.initialGroup ?? "if"),
   }));
   runtimeHazards = level.hazards.map((hazard) => ({ ...hazard }));
   runtimeCoins = level.coins.map((coin) => ({ ...coin, collected: false }));
+  runtimeSwitches = (level.switches ?? []).map((item) => ({ ...item, activated: false }));
+  runtimeGoldenNote = level.goldenNote ? { ...level.goldenNote, collected: goldenNotes.has(level.id) } : null;
+  runtimeWindZones = level.windZones ?? [];
+  runtimeBonusCoins = [];
+  activePlatformGroup = level.initialGroup ?? "if";
+  checkpointPlatformId = level.spawn.platformId;
+  pianoPatternIndex = 0;
+  pianoBonusShown = false;
+  bossGateNotified = false;
+  particles = [];
+  floatingTexts = [];
+  comboCount = 0;
+  lastCoinAt = -Infinity;
   const spawnPlatform = runtimePlatforms.find((platform) => platform.id === level.spawn.platformId);
 
   player = {
@@ -249,6 +425,19 @@ function setupStage(index) {
     coyoteSeconds: 0,
     jumpBufferSeconds: 0,
     respawnFade: 1,
+    state: "idle",
+    stateTime: 0,
+    faceDirection: 1,
+    dashSeconds: 0,
+    dashCooldownSeconds: 0,
+    landingSeconds: 0,
+    runDustSeconds: 0,
+    blinkSeconds: 1.8,
+    eyeClosed: false,
+    previousBottom: level.spawn.y + PLAYER_HEIGHT,
+    previousVy: 0,
+    squashX: 1,
+    squashY: 1,
   };
   cameraX = 0;
   cameraY = 0;
@@ -264,6 +453,9 @@ function beginGame() {
   elapsedTime = 0;
   respawnCount = 0;
   points = 0;
+  runCoins = 0;
+  runSamples = [];
+  ghostSampleElapsed = 0;
   accumulator = 0;
   setupStage(0);
   startPanel.hidden = true;
@@ -292,7 +484,12 @@ function updateHud(force = false) {
   }
 
   respawnLabel.textContent = String(respawnCount);
-  coinLabel.textContent = String(points);
+  coinLabel.textContent = String(runCoins);
+  const noteCount = goldenNotes.size;
+  if (force || currentHudNotes !== noteCount) {
+    goldNoteLabel.textContent = `${noteCount} / ${LEVELS.length}`;
+    currentHudNotes = noteCount;
+  }
 }
 
 function setOverlayVisibility(name, visible) {
@@ -362,14 +559,27 @@ function finishGame() {
     updateBestTimeLabels();
     try {
       window.localStorage.setItem(STORAGE_KEYS.bestTime, String(completedMilliseconds));
+      bestGhost = runSamples.slice(-MAX_GHOST_SAMPLES);
+      window.localStorage.setItem(STORAGE_KEYS.ghost, JSON.stringify(bestGhost));
     } catch {
       showStorageWarning();
     }
   }
+  medalLine.textContent = `Medal: ${getMedal(elapsedTime)}`;
   createFinalConfetti();
   playVisitorCounter();
   document.querySelector("#play-again-button").focus({ preventScroll: true });
   showStatus("You finished all four stages.");
+}
+
+function getMedal(seconds) {
+  if (seconds <= 300) {
+    return "Gold";
+  }
+  if (seconds <= 480) {
+    return "Silver";
+  }
+  return "Bronze";
 }
 
 function createFinalConfetti() {
@@ -414,17 +624,23 @@ function completeStage() {
 }
 
 function respawn() {
-  player.x = level.spawn.x;
-  player.y = level.spawn.y;
+  const checkpoint = runtimePlatforms.find((platform) => platform.id === checkpointPlatformId)
+    ?? runtimePlatforms.find((platform) => platform.id === level.spawn.platformId);
+  player.x = checkpoint ? checkpoint.x + 30 : level.spawn.x;
+  player.y = checkpoint ? checkpoint.y - PLAYER_HEIGHT : level.spawn.y;
   player.vx = 0;
   player.vy = 0;
   player.grounded = true;
-  player.platformId = level.spawn.platformId;
+  player.platformId = checkpoint?.id ?? level.spawn.platformId;
   player.jumpCount = 0;
   player.coyoteSeconds = 0;
   player.jumpBufferSeconds = 0;
   player.respawnFade = 0;
+  player.state = "respawn";
+  player.stateTime = 0;
   respawnCount += 1;
+  createBurst(player.x + player.width / 2, player.y + player.height / 2, COLORS.paleBlue, 10);
+  playEffect("checkpoint");
   updateHud(true);
   showStatus("Respawned at the stage checkpoint.");
 }
@@ -436,17 +652,25 @@ function updateStageObjects(deltaSeconds) {
       const { amplitude, speed, phase } = platform.motion;
       platform.x = platform.baseX + Math.sin(stageTime * speed + phase) * amplitude;
     }
-    platform.visible = true;
-    if (platform.disappears) {
-      const { period, visibleFor, phase } = platform.disappears;
-      const cyclePosition = ((stageTime + phase) % period + period) % period;
-      platform.visible = cyclePosition < visibleFor;
-    }
   }
 
   for (const hazard of runtimeHazards) {
-    hazard.currentX = hazard.x + Math.sin(stageTime * hazard.speed + hazard.phase) * hazard.patrol;
+    if (hazard.defeated) {
+      hazard.defeatSeconds = Math.max(0, (hazard.defeatSeconds ?? 0) - deltaSeconds);
+      continue;
+    }
+    const hazardSpeed = hazard.speed * (chillMode ? 0.62 : 1);
+    hazard.currentX = hazard.x + Math.sin(stageTime * hazardSpeed + hazard.phase) * hazard.patrol;
     hazard.bob = Math.sin(stageTime * 5 + hazard.phase) * 2;
+  }
+
+  for (const platform of runtimePlatforms) {
+    platform.visible = !platform.group || platform.group === activePlatformGroup;
+    if (platform.disappears) {
+      const { period, visibleFor, phase } = platform.disappears;
+      const cyclePosition = ((stageTime + phase) % period + period) % period;
+      platform.visible = platform.visible && cyclePosition < visibleFor;
+    }
   }
 
   if (player.grounded && player.platformId) {
@@ -456,7 +680,23 @@ function updateStageObjects(deltaSeconds) {
     }
   }
 
-  for (const coin of runtimeCoins) {
+  for (const item of runtimeSwitches) {
+    if (
+      !item.activated
+      && player.grounded
+      && Math.abs(player.x + player.width / 2 - item.x) < 34
+      && Math.abs(player.y + player.height - item.y) < 42
+    ) {
+      item.activated = true;
+      activePlatformGroup = item.nextGroup;
+      updateStageObjectsVisibility();
+      createBurst(item.x, item.y, COLORS.blue, 12);
+      playEffect("checkpoint");
+      showStatus(`Switched to ${activePlatformGroup === "if" ? "if" : "else"} platforms.`);
+    }
+  }
+
+  for (const coin of [...runtimeCoins, ...runtimeBonusCoins]) {
     if (coin.collected) {
       continue;
     }
@@ -466,17 +706,140 @@ function updateStageObjects(deltaSeconds) {
     const dy = centerY - (coin.y + Math.sin(stageTime * 3 + coin.x) * 4);
     if (dx * dx + dy * dy < (coin.radius + 22) ** 2) {
       coin.collected = true;
-      points += 100;
+      const now = elapsedTime * 1000;
+      comboCount = now - lastCoinAt <= COMBO_WINDOW_MS ? Math.min(comboCount + 1, 5) : 1;
+      lastCoinAt = now;
+      const reward = 100 * comboCount;
+      points += reward;
+      runCoins += 1;
+      walletCoins += 1;
+      savePreference(STORAGE_KEYS.wallet, String(walletCoins));
+      createBurst(coin.x, coin.y, COLORS.gold, 9);
+      floatingTexts.push({ x: coin.x, y: coin.y - 10, text: `+${reward}`, life: 0.9, maxLife: 0.9 });
+      playEffect("coin");
+      updateCustomizer();
       updateHud();
-      showStatus(`Coin collected. ${points} points.`);
+      showStatus(`Coin collected. ${comboCount}x combo, ${reward} points.`);
+    }
+  }
+
+  if (runtimeGoldenNote && !runtimeGoldenNote.collected) {
+    const dx = player.x + player.width / 2 - runtimeGoldenNote.x;
+    const dy = player.y + player.height / 2 - runtimeGoldenNote.y;
+    if (dx * dx + dy * dy < 35 * 35) {
+      runtimeGoldenNote.collected = true;
+      goldenNotes.add(level.id);
+      saveSet(STORAGE_KEYS.goldenNotes, goldenNotes);
+      createBurst(runtimeGoldenNote.x, runtimeGoldenNote.y, COLORS.gold, 18);
+      playEffect("coin");
+      updateCustomizer();
+      updateHud(true);
+      showStatus(`Golden note collected. ${goldenNotes.size} of ${LEVELS.length}.`);
+    }
+  }
+
+  updateEffects(deltaSeconds);
+  recordGhostSample(deltaSeconds);
+}
+
+function updateStageObjectsVisibility() {
+  for (const platform of runtimePlatforms) {
+    platform.visible = !platform.group || platform.group === activePlatformGroup;
+  }
+}
+
+function createBurst(x, y, color, count) {
+  if (reducedMotion.matches) {
+    return;
+  }
+  for (let index = 0; index < count && particles.length < MAX_PARTICLES; index += 1) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 35 + Math.random() * 105;
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 35,
+      life: 0.45 + Math.random() * 0.35,
+      maxLife: 0.8,
+      color,
+      size: 2 + Math.random() * 4,
+      kind: "square",
+    });
+  }
+}
+
+function createDust(x, y, count = 4) {
+  if (reducedMotion.matches) {
+    return;
+  }
+  for (let index = 0; index < count && particles.length < MAX_PARTICLES; index += 1) {
+    particles.push({
+      x: x + (Math.random() - 0.5) * 20,
+      y,
+      vx: (Math.random() - 0.5) * 45,
+      vy: -15 - Math.random() * 30,
+      life: 0.25,
+      maxLife: 0.25,
+      color: "#b9b7b0",
+      size: 3 + Math.random() * 3,
+      kind: "dust",
+    });
+  }
+}
+
+function updateEffects(deltaSeconds) {
+  for (let index = particles.length - 1; index >= 0; index -= 1) {
+    const particle = particles[index];
+    particle.life -= deltaSeconds;
+    particle.x += particle.vx * deltaSeconds;
+    particle.y += particle.vy * deltaSeconds;
+    particle.vy += 100 * deltaSeconds;
+    if (particle.life <= 0) {
+      particles.splice(index, 1);
+    }
+  }
+  for (let index = floatingTexts.length - 1; index >= 0; index -= 1) {
+    const text = floatingTexts[index];
+    text.life -= deltaSeconds;
+    text.y -= 24 * deltaSeconds;
+    if (text.life <= 0) {
+      floatingTexts.splice(index, 1);
     }
   }
 }
 
+function recordGhostSample(deltaSeconds) {
+  ghostSampleElapsed += deltaSeconds;
+  if (ghostSampleElapsed < 0.1 || runSamples.length >= MAX_GHOST_SAMPLES) {
+    return;
+  }
+  ghostSampleElapsed = 0;
+  runSamples.push({
+    t: Math.round(elapsedTime * 10) / 10,
+    s: stageIndex,
+    x: Math.round(player.x),
+    y: Math.round(player.y),
+    f: player.faceDirection,
+  });
+}
+
 function updatePlayer(deltaSeconds) {
   const wasGrounded = player.grounded;
+  player.previousBottom = player.y + player.height;
+  player.previousVy = player.vy;
+  player.stateTime += deltaSeconds;
+  player.blinkSeconds -= deltaSeconds;
+  if (player.blinkSeconds <= 0) {
+    player.eyeClosed = true;
+    if (player.blinkSeconds <= -0.12) {
+      player.eyeClosed = false;
+      player.blinkSeconds = 1.6 + Math.random() * 2.2;
+    }
+  }
+  player.dashCooldownSeconds = Math.max(0, player.dashCooldownSeconds - deltaSeconds);
   if (wasGrounded) {
-    player.coyoteSeconds = COYOTE_MS / 1000;
+    player.coyoteSeconds = (COYOTE_MS * (chillMode ? 1.5 : 1)) / 1000;
   } else {
     player.coyoteSeconds = Math.max(0, player.coyoteSeconds - deltaSeconds);
   }
@@ -484,10 +847,15 @@ function updatePlayer(deltaSeconds) {
 
   const direction = Number(pressed.has("right")) - Number(pressed.has("left"));
   if (direction !== 0) {
-    player.vx = direction * MOVE_SPEED;
+    player.faceDirection = direction;
+    if (player.dashSeconds <= 0) {
+      player.vx = direction * MOVE_SPEED;
+    }
   } else {
-    player.vx *= Math.exp(-9 * deltaSeconds);
-    if (Math.abs(player.vx) < 3) {
+    if (player.dashSeconds <= 0) {
+      player.vx *= Math.exp(-9 * deltaSeconds);
+    }
+    if (Math.abs(player.vx) < 3 && player.dashSeconds <= 0) {
       player.vx = 0;
     }
   }
@@ -499,10 +867,45 @@ function updatePlayer(deltaSeconds) {
     player.jumpCount += 1;
     player.coyoteSeconds = 0;
     player.jumpBufferSeconds = 0;
+    player.squashX = 0.82;
+    player.squashY = 1.18;
+    player.state = player.jumpCount > 1 ? "double-jump" : "jump";
+    player.stateTime = 0;
+    playEffect("jump");
+    createDust(player.x + player.width / 2, player.y + player.height);
   }
 
-  const previousBottom = player.y + player.height;
-  player.vy += GRAVITY * deltaSeconds;
+  if (player.dashSeconds > 0) {
+    player.dashSeconds = Math.max(0, player.dashSeconds - deltaSeconds);
+    player.vx = player.faceDirection * DASH_SPEED;
+    player.vy *= 0.2;
+    if (player.dashSeconds === 0) {
+      player.vx = player.faceDirection * MOVE_SPEED;
+    }
+    if (!reducedMotion.matches && Math.random() < 0.7 && particles.length < MAX_PARTICLES) {
+      particles.push({
+        x: player.x + player.width / 2,
+        y: player.y + player.height / 2,
+        vx: -player.faceDirection * (20 + Math.random() * 35),
+        vy: (Math.random() - 0.5) * 28,
+        life: 0.16,
+        maxLife: 0.16,
+        color: COLORS.paleBlue,
+        size: 5,
+        kind: "trail",
+      });
+    }
+  } else {
+    player.vy += GRAVITY * deltaSeconds;
+  }
+
+  for (const zone of runtimeWindZones) {
+    if (player.x + player.width > zone.x && player.x < zone.x + zone.w
+      && player.y + player.height > zone.y && player.y < zone.y + zone.h) {
+      player.vy += zone.force * deltaSeconds;
+    }
+  }
+
   player.x += player.vx * deltaSeconds;
   player.x = clamp(player.x, 0, level.width - player.width);
   player.y += player.vy * deltaSeconds;
@@ -513,7 +916,7 @@ function updatePlayer(deltaSeconds) {
     let landing = null;
     const currentBottom = player.y + player.height;
     for (const platform of runtimePlatforms) {
-      if (!platform.visible || previousBottom > platform.y + 2 || currentBottom < platform.y) {
+      if (!platform.visible || player.previousBottom > platform.y + 2 || currentBottom < platform.y) {
         continue;
       }
       if (player.x + player.width <= platform.x + 2 || player.x >= platform.x + platform.w - 2) {
@@ -530,15 +933,100 @@ function updatePlayer(deltaSeconds) {
       player.grounded = true;
       player.platformId = landing.id;
       player.jumpCount = 0;
-      player.coyoteSeconds = COYOTE_MS / 1000;
+      player.coyoteSeconds = (COYOTE_MS * (chillMode ? 1.5 : 1)) / 1000;
       if (landing.kind === "piano" && lastLandedPlatform !== landing.id) {
         playPianoNote(landing.id);
+        trackPianoPattern(landing.id);
       }
+      if (!wasGrounded && player.previousVy > 100) {
+        player.landingSeconds = 0.18;
+        player.squashX = 1.2;
+        player.squashY = 0.78;
+        createDust(player.x + player.width / 2, player.y + player.height, 7);
+        screenShake = reducedMotion.matches ? 0 : 2;
+      }
+      registerCheckpoint(landing);
       lastLandedPlatform = landing.id;
     }
   }
 
+  player.landingSeconds = Math.max(0, player.landingSeconds - deltaSeconds);
+  player.squashX += (1 - player.squashX) * Math.min(1, deltaSeconds * 11);
+  player.squashY += (1 - player.squashY) * Math.min(1, deltaSeconds * 11);
+  if (player.grounded && Math.abs(player.vx) > 40) {
+    player.runDustSeconds -= deltaSeconds;
+    if (player.runDustSeconds <= 0) {
+      createDust(player.x + player.width / 2, player.y + player.height, 2);
+      player.runDustSeconds = 0.16;
+    }
+  }
+  updateAvatarState();
   player.respawnFade = Math.min(1, player.respawnFade + deltaSeconds * 3.2);
+}
+
+function trackPianoPattern(platformId) {
+  const pattern = level.bonusPattern;
+  if (!pattern || pianoBonusShown) {
+    return;
+  }
+  if (pattern[pianoPatternIndex] === platformId) {
+    pianoPatternIndex += 1;
+    if (pianoPatternIndex === pattern.length) {
+      pianoBonusShown = true;
+      runtimeBonusCoins = level.bonusCoins.map((coin) => ({ ...coin, collected: false }));
+      showStatus("The piano pattern is complete. A hidden coin row appeared.");
+      createBurst(player.x + player.width / 2, player.y, COLORS.gold, 24);
+    }
+  } else if (pattern.includes(platformId)) {
+    pianoPatternIndex = pattern[0] === platformId ? 1 : 0;
+  }
+}
+
+function registerCheckpoint(platform) {
+  const marked = (level.checkpoints ?? []).includes(platform.id);
+  const chillCheckpoint = chillMode && platform.index > 0 && platform.index % 6 === 0;
+  if (!marked && !chillCheckpoint) {
+    return;
+  }
+  if (checkpointPlatformId === platform.id) {
+    return;
+  }
+  checkpointPlatformId = platform.id;
+  createBurst(platform.x + 14, platform.y - 20, COLORS.green, 12);
+  playEffect("checkpoint");
+  showStatus("Checkpoint saved.");
+}
+
+function updateAvatarState() {
+  if (player.dashSeconds > 0) {
+    player.state = "dash";
+  } else if (player.landingSeconds > 0) {
+    player.state = "land";
+  } else if (!player.grounded) {
+    player.state = player.vy < -100
+      ? (player.jumpCount > 1 ? "double-jump" : "jump")
+      : (player.vy > 150 ? "fall" : player.state);
+  } else if (Math.abs(player.vx) > 45) {
+    player.state = "run";
+  } else if (player.state === "respawn" && player.stateTime < 0.35) {
+    return;
+  } else {
+    player.state = "idle";
+  }
+}
+
+function startDash() {
+  if (mode !== "playing" || !player || player.dashCooldownSeconds > 0) {
+    return;
+  }
+  player.dashSeconds = DASH_DURATION_MS / 1000;
+  player.dashCooldownSeconds = DASH_COOLDOWN_MS / 1000;
+  player.vx = player.faceDirection * DASH_SPEED;
+  player.vy = 0;
+  player.state = "dash";
+  player.stateTime = 0;
+  createBurst(player.x + player.width / 2, player.y + player.height / 2, COLORS.paleBlue, 7);
+  playEffect("dash");
 }
 
 function intersectsPlayer(x, y, width, height) {
@@ -550,8 +1038,55 @@ function intersectsPlayer(x, y, width, height) {
 
 function testHazards() {
   for (const hazard of runtimeHazards) {
+    if (hazard.defeated) {
+      continue;
+    }
     const hazardX = hazard.currentX ?? hazard.x;
-    if (intersectsPlayer(hazardX - 12, hazard.y - 12 + (hazard.bob ?? 0), 24, 21)) {
+    const width = hazard.isBoss ? 50 : 24;
+    const height = hazard.isBoss ? 32 : 21;
+    const hazardY = hazard.y + (hazard.bob ?? 0);
+    if (!intersectsPlayer(hazardX - width / 2, hazardY - height / 2, width, height)) {
+      continue;
+    }
+    const stompWindow = player.previousVy > 40
+      && player.previousBottom <= hazardY - height / 2 + 12;
+    if (stompWindow) {
+      player.y = hazardY - height / 2 - player.height;
+      player.vy = -480;
+      player.grounded = false;
+      player.platformId = null;
+      player.jumpCount = 1;
+      player.squashX = 1.18;
+      player.squashY = 0.8;
+      player.state = "jump";
+      playEffect("stomp");
+      createBurst(hazardX, hazardY, hazard.isBoss ? COLORS.gold : COLORS.green, 11);
+      if (hazard.isBoss) {
+        hazard.hits += 1;
+        hazard.defeatSeconds = 0.45;
+        screenShake = reducedMotion.matches ? 0 : 4;
+        floatingTexts.push({
+          x: hazardX,
+          y: hazardY - 30,
+          text: hazard.hits >= 3 ? "Big Bug defeated!" : `${3 - hazard.hits} hits left`,
+          life: 0.9,
+          maxLife: 0.9,
+        });
+        if (hazard.hits >= 3) {
+          hazard.defeated = true;
+          createBurst(hazardX, hazardY, COLORS.green, 28);
+          showStatus("Big Bug defeated. The path is clear.");
+        } else {
+          showStatus(`Big Bug: ${3 - hazard.hits} stomps left.`);
+        }
+      } else {
+        hazard.defeated = true;
+        hazard.defeatSeconds = 0.35;
+      }
+      return false;
+    }
+
+    if (intersectsPlayer(hazardX - width / 2, hazardY - height / 2, width, height)) {
       respawn();
       return true;
     }
@@ -560,15 +1095,24 @@ function testHazards() {
 }
 
 function checkStageGoal() {
-  if (
-    player.grounded
+  const atGoal = player.grounded
     && player.platformId === level.goalPlatformId
-    && player.x + player.width >= level.goalX
-  ) {
-    completeStage();
-    return true;
+    && player.x + player.width >= level.goalX;
+  if (!atGoal) {
+    return false;
   }
-  return false;
+
+  const boss = runtimeHazards.find((hazard) => hazard.isBoss);
+  if (boss && !boss.defeated) {
+    if (!bossGateNotified) {
+      showStatus("Stomp Big Bug three times to clear the finish path.");
+      bossGateNotified = true;
+    }
+    return false;
+  }
+
+  completeStage();
+  return true;
 }
 
 function update(deltaSeconds) {
@@ -578,6 +1122,8 @@ function update(deltaSeconds) {
 
   elapsedTime += deltaSeconds;
   stageTime += deltaSeconds;
+  avatarClock += deltaSeconds;
+  screenShake = Math.max(0, screenShake - deltaSeconds * 14);
   updateStageObjects(deltaSeconds);
   updatePlayer(deltaSeconds);
 
@@ -592,13 +1138,14 @@ function update(deltaSeconds) {
     return;
   }
 
-  const targetCameraX = player.x + player.width / 2 - viewWidth * 0.36;
+  const lookAhead = player.faceDirection * (Math.abs(player.vx) > MOVE_SPEED ? 80 : 36);
+  const targetCameraX = player.x + player.width / 2 + lookAhead - viewWidth * 0.42;
   const maxCameraX = Math.max(0, level.width - viewWidth);
-  cameraX = clamp(targetCameraX, 0, maxCameraX);
+  cameraX += (clamp(targetCameraX, 0, maxCameraX) - cameraX) * Math.min(1, deltaSeconds * 7);
   const minCameraY = Math.min(0, level.height - viewHeight);
   const maxCameraY = Math.max(0, level.height - viewHeight);
   const targetCameraY = player.y + player.height / 2 - viewHeight * 0.67;
-  cameraY = clamp(targetCameraY, minCameraY, maxCameraY);
+  cameraY += (clamp(targetCameraY, minCameraY, maxCameraY) - cameraY) * Math.min(1, deltaSeconds * 6);
   updateHud();
 }
 
@@ -636,6 +1183,55 @@ function drawBackground() {
   }
   context.restore();
 
+  context.save();
+  context.globalAlpha = 0.11;
+  const parallaxShift = cameraX * 0.22;
+  if (level.kind === "piano") {
+    context.fillStyle = COLORS.darkBlue;
+    context.font = "28px serif";
+    for (let index = 0; index < 12; index += 1) {
+      const x = ((index * 145 - parallaxShift) % (viewWidth + 160)) - 40;
+      context.fillText(["♪", "♫", "♩"][index % 3], x, 90 + (index % 4) * 55);
+    }
+    context.font = "12px sans-serif";
+    context.fillText("Pattern", viewWidth - 128, 38);
+    for (let index = 0; index < level.bonusPattern.length; index += 1) {
+      context.beginPath();
+      context.arc(viewWidth - 118 + index * 20, 58, 5, 0, Math.PI * 2);
+      context.fill();
+    }
+  } else if (level.kind === "code") {
+    context.font = "13px monospace";
+    for (let index = 0; index < 10; index += 1) {
+      const x = ((index * 188 - parallaxShift) % (viewWidth + 200)) - 80;
+      context.fillText(["if (ready)", "else {", "return true;", "for (step)"][index % 4], x, 70 + (index % 5) * 48);
+    }
+  } else if (level.kind === "exam") {
+    context.fillStyle = "#bba979";
+    context.font = "700 30px sans-serif";
+    for (let index = 0; index < 7; index += 1) {
+      const x = ((index * 210 - parallaxShift) % (viewWidth + 220)) - 40;
+      context.save();
+      context.translate(x, 110 + (index % 3) * 90);
+      context.rotate(-0.08 + (index % 2) * 0.16);
+      context.strokeRect(-42, -28, 84, 56);
+      context.font = "700 13px sans-serif";
+      context.fillText(index % 2 ? "645.9" : "1400", -27, 4);
+      context.restore();
+      context.font = "700 30px sans-serif";
+    }
+  } else {
+    context.fillStyle = COLORS.darkBlue;
+    const towerX = viewWidth * 0.68 - parallaxShift * 0.1;
+    context.fillRect(towerX, viewHeight * 0.12, 105, viewHeight * 0.95);
+    for (let row = 0; row < 8; row += 1) {
+      context.fillRect(towerX + 16, viewHeight * 0.16 + row * 40, 16, 20);
+      context.fillRect(towerX + 49, viewHeight * 0.16 + row * 40, 16, 20);
+      context.fillRect(towerX + 82, viewHeight * 0.16 + row * 40, 12, 20);
+    }
+  }
+  context.restore();
+
   if (level.kind === "tower") {
     context.fillStyle = "rgb(95 115 168 / 8%)";
     for (let index = 0; index < 8; index += 1) {
@@ -652,6 +1248,95 @@ function drawBackground() {
   }
 }
 
+function drawWindZones() {
+  for (const zone of runtimeWindZones) {
+    const visibleLeft = Math.max(zone.x, cameraX);
+    const visibleRight = Math.min(zone.x + zone.w, cameraX + viewWidth);
+    if (visibleRight <= visibleLeft) {
+      continue;
+    }
+    context.save();
+    context.strokeStyle = "rgb(95 115 168 / 34%)";
+    context.lineWidth = 2;
+    for (let index = 0; index < 7; index += 1) {
+      const x = visibleLeft + ((stageTime * 52 + index * 53) % Math.max(1, visibleRight - visibleLeft));
+      const y = zone.y + ((stageTime * 76 + index * 71) % zone.h);
+      context.beginPath();
+      context.moveTo(x, y + 15);
+      context.bezierCurveTo(x + 8, y + 5, x - 5, y - 5, x + 3, y - 15);
+      context.stroke();
+    }
+    context.restore();
+  }
+}
+
+function drawSwitches() {
+  for (const item of runtimeSwitches) {
+    context.save();
+    context.fillStyle = item.activated ? COLORS.green : COLORS.white;
+    context.strokeStyle = item.activated ? COLORS.green : COLORS.darkBlue;
+    context.lineWidth = 2;
+    roundedRectPath(context, item.x - 22, item.y - 13, 44, 26, 7);
+    context.fill();
+    context.stroke();
+    context.fillStyle = item.activated ? COLORS.white : COLORS.darkBlue;
+    context.font = "700 12px monospace";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText(item.activated ? "✓" : item.label, item.x, item.y);
+    context.restore();
+  }
+}
+
+function drawGoldenNote() {
+  if (!runtimeGoldenNote || runtimeGoldenNote.collected) {
+    return;
+  }
+  const y = runtimeGoldenNote.y + Math.sin(stageTime * 3.2) * 5;
+  context.save();
+  context.fillStyle = "rgb(216 168 78 / 20%)";
+  context.beginPath();
+  context.arc(runtimeGoldenNote.x, y, 22, 0, Math.PI * 2);
+  context.fill();
+  context.fillStyle = COLORS.gold;
+  context.font = "700 30px serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText("♪", runtimeGoldenNote.x, y);
+  context.restore();
+}
+
+function drawParticles() {
+  for (const particle of particles) {
+    context.save();
+    context.globalAlpha = Math.max(0, particle.life / particle.maxLife);
+    context.fillStyle = particle.color;
+    if (particle.kind === "dust") {
+      context.beginPath();
+      context.arc(particle.x, particle.y, particle.size * (1.4 - particle.life / particle.maxLife), 0, Math.PI * 2);
+      context.fill();
+    } else {
+      context.translate(particle.x, particle.y);
+      context.rotate(avatarClock * 3);
+      context.fillRect(-particle.size / 2, -particle.size / 2, particle.size, particle.size);
+    }
+    context.restore();
+  }
+}
+
+function drawFloatingTexts() {
+  context.save();
+  context.font = "700 15px sans-serif";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  for (const item of floatingTexts) {
+    context.globalAlpha = Math.max(0, item.life / item.maxLife);
+    context.fillStyle = COLORS.darkBlue;
+    context.fillText(item.text, item.x, item.y);
+  }
+  context.restore();
+}
+
 function drawFlag(x, platformY, active, isFinish = false) {
   const poleTop = platformY - 66;
   context.strokeStyle = active ? COLORS.green : COLORS.darkBlue;
@@ -663,7 +1348,7 @@ function drawFlag(x, platformY, active, isFinish = false) {
   context.fillStyle = active ? COLORS.green : (isFinish ? COLORS.gold : COLORS.blue);
   context.beginPath();
   context.moveTo(x + 2, poleTop + 1);
-  context.lineTo(x + 31, poleTop + 10);
+  context.lineTo(x + 31, poleTop + 10 + Math.sin(avatarClock * 3) * 2);
   context.lineTo(x + 2, poleTop + 21);
   context.closePath();
   context.fill();
@@ -774,6 +1459,56 @@ function drawBug(hazard) {
   const x = hazard.currentX ?? hazard.x;
   const y = hazard.y + (hazard.bob ?? 0);
   context.save();
+  if (hazard.defeated) {
+    context.globalAlpha = Math.max(0, hazard.defeatSeconds / 0.45);
+    context.translate(x, y - (1 - hazard.defeatSeconds / 0.45) * 22);
+    context.rotate((1 - hazard.defeatSeconds / 0.45) * 0.5);
+    context.fillStyle = COLORS.green;
+    context.beginPath();
+    context.ellipse(0, 0, hazard.isBoss ? 22 : 11, hazard.isBoss ? 14 : 7, 0, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    return;
+  }
+  context.translate(x, y);
+  if (hazard.isBoss) {
+    context.fillStyle = "#526448";
+    context.beginPath();
+    context.ellipse(0, 0, 25, 16, 0, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#3e4a39";
+    context.beginPath();
+    context.arc(20, -5, 9, 0, Math.PI * 2);
+    context.fill();
+    context.strokeStyle = COLORS.ink;
+    context.lineWidth = 2;
+    for (const side of [-1, 1]) {
+      for (let leg = 0; leg < 3; leg += 1) {
+        context.beginPath();
+        context.moveTo(-12 + leg * 9, side * 8);
+        context.lineTo(-16 + leg * 10, side * 18);
+        context.stroke();
+      }
+    }
+    context.fillStyle = COLORS.ink;
+    context.beginPath();
+    context.arc(23, -7, 1.8, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    const barWidth = 64;
+    context.fillStyle = "rgb(48 47 45 / 22%)";
+    roundedRectPath(context, x - barWidth / 2, y - 34, barWidth, 7, 3);
+    context.fill();
+    context.fillStyle = COLORS.green;
+    roundedRectPath(context, x - barWidth / 2, y - 34, barWidth * (1 - hazard.hits / 3), 7, 3);
+    context.fill();
+    context.fillStyle = COLORS.ink;
+    context.font = "700 10px sans-serif";
+    context.textAlign = "center";
+    context.fillText(`BIG BUG · ${3 - hazard.hits}/3`, x, y - 41);
+    return;
+  }
+  context.translate(-x, -y);
   context.fillStyle = "#617554";
   context.beginPath();
   context.ellipse(x, y, 11, 7, 0, 0, Math.PI * 2);
@@ -796,28 +1531,225 @@ function drawBug(hazard) {
 }
 
 function drawPlayer() {
-  const alpha = reducedMotion.matches ? 1 : player.respawnFade;
+  const ghost = Array.isArray(bestGhost)
+    ? bestGhost.find((sample) => sample.s === stageIndex && Math.abs(sample.t - elapsedTime) < 0.13)
+    : null;
+  if (ghost) {
+    drawAvatar({
+      ...player,
+      x: ghost.x,
+      y: ghost.y,
+      faceDirection: ghost.f,
+      state: "idle",
+      respawnFade: 0.26,
+    }, "none", true);
+  }
+  drawAvatar(player, equippedAccessory, false);
+}
+
+function drawAvatar(avatar, accessory, isGhost) {
+  const alpha = isGhost ? 0.28 : (reducedMotion.matches ? 1 : avatar.respawnFade);
+  const gait = avatar.state === "run" ? Math.sin(avatarClock * 15) : Math.sin(avatarClock * 3);
+  const idleBreath = avatar.state === "idle" && !reducedMotion.matches
+    ? Math.sin(avatarClock * 3.2) * 1.3
+    : 0;
+  const jumpTilt = avatar.state === "jump" || avatar.state === "double-jump" ? -0.07 : 0;
+  const dashScale = avatar.state === "dash" ? 1.08 : 1;
+  const respawnScale = avatar.state === "respawn" ? 0.7 + Math.min(1, avatar.stateTime / 0.35) * 0.3 : 1;
+  const popScale = reducedMotion.matches ? 1 : respawnScale;
   context.save();
   context.globalAlpha = alpha;
-  context.fillStyle = "rgb(48 47 45 / 14%)";
+  context.fillStyle = isGhost ? "rgb(95 115 168 / 16%)" : "rgb(48 47 45 / 14%)";
   context.beginPath();
-  context.ellipse(player.x + player.width / 2, player.y + player.height + 4, 19, 5, 0, 0, Math.PI * 2);
+  context.ellipse(avatar.x + avatar.width / 2, avatar.y + avatar.height + 4, 19, 5, 0, 0, Math.PI * 2);
   context.fill();
 
-  context.fillStyle = COLORS.blue;
-  roundedRectPath(context, player.x, player.y, player.width, player.height, 9);
-  context.fill();
-  context.fillStyle = "#f8f6f1";
+  context.translate(avatar.x + avatar.width / 2, avatar.y + avatar.height + idleBreath);
+  context.scale(avatar.faceDirection * dashScale * avatar.squashX * popScale, avatar.squashY * popScale);
+  context.rotate(jumpTilt);
+  if (avatar.state === "dash" && !reducedMotion.matches) {
+    context.globalAlpha *= 0.72;
+  }
+
+  const outline = COLORS.ink;
+  const skin = "#f0c7a6";
+  const hair = "#342d35";
+  const footSwing = avatar.state === "run" ? gait * 5 : 0;
+  const armSwing = avatar.state === "run" ? gait * 4 : 0;
+  const longHairSway = reducedMotion.matches ? 0 : Math.sin(avatarClock * 5) * (avatar.state === "run" ? 3 : 1.7);
+
+  context.lineWidth = 2.4;
+  context.strokeStyle = outline;
+  context.fillStyle = hair;
   context.beginPath();
-  context.arc(player.x + 11, player.y + 16, 2.4, 0, Math.PI * 2);
-  context.arc(player.x + 23, player.y + 16, 2.4, 0, Math.PI * 2);
+  context.moveTo(-17, -52);
+  context.quadraticCurveTo(-26, -48, -22 + longHairSway, -24);
+  context.lineTo(-19 + longHairSway, -5);
+  context.quadraticCurveTo(-11, -7, -9, -28);
+  context.lineTo(13, -28);
+  context.quadraticCurveTo(16, -9, 21 + longHairSway, -5);
+  context.lineTo(23 + longHairSway, -30);
+  context.quadraticCurveTo(27, -52, 16, -57);
+  context.closePath();
   context.fill();
-  context.strokeStyle = "#f8f6f1";
-  context.lineWidth = 1.7;
-  context.beginPath();
-  context.arc(player.x + 17, player.y + 21, 5, 0.2, Math.PI - 0.2);
   context.stroke();
+
+  context.strokeStyle = outline;
+  context.fillStyle = "#fffefa";
+  roundedRectPath(context, -12, -32, 24, 24, 6);
+  context.fill();
+  context.stroke();
+
+  context.strokeStyle = outline;
+  context.lineWidth = 3;
+  context.beginPath();
+  context.moveTo(-11, -27);
+  context.lineTo(-15, -20 + armSwing);
+  context.moveTo(11, -27);
+  context.lineTo(15, -20 - armSwing);
+  context.stroke();
+  context.fillStyle = skin;
+  context.beginPath();
+  context.arc(-15, -19 + armSwing, 3.3, 0, Math.PI * 2);
+  context.arc(15, -19 - armSwing, 3.3, 0, Math.PI * 2);
+  context.fill();
+  context.strokeStyle = outline;
+  context.lineWidth = 1.5;
+  context.stroke();
+
+  context.strokeStyle = outline;
+  context.lineWidth = 4;
+  context.beginPath();
+  context.moveTo(-6, -9);
+  context.lineTo(-7 - footSwing, -2);
+  context.moveTo(6, -9);
+  context.lineTo(7 + footSwing, -2);
+  context.stroke();
+  context.fillStyle = COLORS.blue;
+  roundedRectPath(context, -13 - footSwing, -5, 12, 6, 3);
+  context.fill();
+  context.strokeStyle = outline;
+  context.lineWidth = 1.5;
+  context.stroke();
+  roundedRectPath(context, 1 + footSwing, -5, 12, 6, 3);
+  context.fill();
+  context.stroke();
+
+  context.fillStyle = skin;
+  context.strokeStyle = outline;
+  context.lineWidth = 2.4;
+  roundedRectPath(context, -21, -64, 42, 40, 15);
+  context.fill();
+  context.stroke();
+
+  context.fillStyle = hair;
+  context.beginPath();
+  context.moveTo(-21, -46);
+  context.quadraticCurveTo(-24, -66, -8, -68);
+  context.quadraticCurveTo(12, -75, 22, -58);
+  context.lineTo(16, -47);
+  context.quadraticCurveTo(7, -53, 1, -60);
+  context.quadraticCurveTo(-8, -50, -21, -46);
+  context.closePath();
+  context.fill();
+  context.stroke();
+  context.beginPath();
+  context.moveTo(-17, -49);
+  context.quadraticCurveTo(-12, -57, -8, -61);
+  context.moveTo(15, -50);
+  context.quadraticCurveTo(20, -44, 19 + longHairSway, -30);
+  context.stroke();
+
+  context.strokeStyle = outline;
+  context.lineWidth = 1.7;
+  context.fillStyle = outline;
+  context.beginPath();
+  if (avatar.eyeClosed) {
+    context.moveTo(-10, -45);
+    context.lineTo(-5, -45);
+    context.moveTo(6, -45);
+    context.lineTo(11, -45);
+    context.stroke();
+  } else {
+    context.arc(-8, -46, 1.8, 0, Math.PI * 2);
+    context.arc(8, -46, 1.8, 0, Math.PI * 2);
+    context.fill();
+  }
+  context.beginPath();
+  context.arc(0, -39, 3.6, 0.15, Math.PI - 0.15);
+  context.stroke();
+
+  if (accessory === "headphones") {
+    context.strokeStyle = COLORS.blue;
+    context.lineWidth = 4;
+    context.beginPath();
+    context.arc(0, -51, 21, Math.PI, Math.PI * 2);
+    context.stroke();
+    context.fillStyle = COLORS.blue;
+    roundedRectPath(context, -24, -50, 7, 13, 3);
+    context.fill();
+    roundedRectPath(context, 17, -50, 7, 13, 3);
+    context.fill();
+    context.fillStyle = COLORS.white;
+    context.font = "700 9px sans-serif";
+    context.textAlign = "center";
+    context.fillText("♪", 20.5, -41);
+  } else if (accessory === "glasses") {
+    context.strokeStyle = COLORS.darkBlue;
+    context.lineWidth = 1.5;
+    context.strokeRect(-14, -50, 12, 9);
+    context.strokeRect(2, -50, 12, 9);
+    context.beginPath();
+    context.moveTo(-2, -46);
+    context.lineTo(2, -46);
+    context.stroke();
+    context.fillStyle = COLORS.darkBlue;
+    context.font = "700 4.5px monospace";
+    context.fillText("</>", 0, -44);
+  } else if (accessory === "crown") {
+    context.fillStyle = COLORS.gold;
+    context.strokeStyle = outline;
+    context.lineWidth = 1.5;
+    context.beginPath();
+    context.moveTo(-10, -64);
+    context.lineTo(-9, -74);
+    context.lineTo(-3, -68);
+    context.lineTo(1, -77);
+    context.lineTo(5, -68);
+    context.lineTo(11, -74);
+    context.lineTo(10, -64);
+    context.closePath();
+    context.fill();
+    context.stroke();
+  }
   context.restore();
+}
+
+function drawAvatarPreview() {
+  if (!avatarPreviewContext) {
+    return;
+  }
+  avatarPreviewContext.clearRect(0, 0, avatarPreview.width, avatarPreview.height);
+  avatarPreviewContext.fillStyle = COLORS.paleBlue;
+  avatarPreviewContext.beginPath();
+  avatarPreviewContext.ellipse(90, 112, 52, 26, 0, 0, Math.PI * 2);
+  avatarPreviewContext.fill();
+  const gameContext = context;
+  context = avatarPreviewContext;
+  drawAvatar({
+    x: 73,
+    y: 80,
+    width: PLAYER_WIDTH,
+    height: PLAYER_HEIGHT,
+    faceDirection: 1,
+    state: "idle",
+    stateTime: 0.5,
+    respawnFade: 1,
+    squashX: 1,
+    squashY: 1,
+    eyeClosed: false,
+  }, equippedAccessory, false);
+  context = gameContext;
 }
 
 function render() {
@@ -829,21 +1761,41 @@ function render() {
   context.clearRect(0, 0, viewWidth, viewHeight);
   drawBackground();
   context.save();
-  context.translate(-cameraX, -cameraY);
+  const shakeX = screenShake > 0 && !reducedMotion.matches ? (Math.random() - 0.5) * screenShake : 0;
+  const shakeY = screenShake > 0 && !reducedMotion.matches ? (Math.random() - 0.5) * screenShake : 0;
+  context.translate(-cameraX + shakeX, -cameraY + shakeY);
 
   for (const platform of runtimePlatforms) {
     drawPlatform(platform);
   }
-  for (const coin of runtimeCoins) {
+  for (const coin of [...runtimeCoins, ...runtimeBonusCoins]) {
     drawCoin(coin);
   }
+  drawWindZones();
+  drawSwitches();
+  drawGoldenNote();
+  drawParticles();
+  drawFloatingTexts();
   for (const hazard of runtimeHazards) {
     drawBug(hazard);
   }
 
   const spawnPlatform = runtimePlatforms.find((platform) => platform.id === level.spawn.platformId);
   if (spawnPlatform) {
-    drawFlag(spawnPlatform.x + 12, spawnPlatform.y, true);
+    drawFlag(spawnPlatform.x + 12, spawnPlatform.y, checkpointPlatformId === spawnPlatform.id);
+  }
+  for (const platformId of level.checkpoints ?? []) {
+    const checkpoint = runtimePlatforms.find((item) => item.id === platformId);
+    if (checkpoint) {
+      drawFlag(checkpoint.x + 18, checkpoint.y, checkpointPlatformId === checkpoint.id);
+    }
+  }
+  if (chillMode) {
+    for (const platform of runtimePlatforms) {
+      if (platform.index > 0 && platform.index % 6 === 0 && !(level.checkpoints ?? []).includes(platform.id)) {
+        drawFlag(platform.x + 18, platform.y, checkpointPlatformId === platform.id);
+      }
+    }
   }
   const goalPlatform = runtimePlatforms.find((platform) => platform.id === level.goalPlatformId);
   if (goalPlatform) {
@@ -945,7 +1897,7 @@ function handleKeyDown(event) {
     return;
   }
 
-  if (["arrowleft", "arrowright", "a", "d", " ", "arrowup", "w"].includes(key)) {
+  if (["arrowleft", "arrowright", "a", "d", " ", "arrowup", "w", "shift", "k"].includes(key)) {
     event.preventDefault();
   }
   if (key === "arrowleft" || key === "a") {
@@ -956,6 +1908,8 @@ function handleKeyDown(event) {
     if (!event.repeat) {
       setJumpBuffer();
     }
+  } else if ((key === "shift" || key === "k") && !event.repeat) {
+    startDash();
   }
 }
 
@@ -1014,6 +1968,14 @@ pauseButton.addEventListener("click", () => {
 });
 resumeButton.addEventListener("click", resumeGame);
 continueButton.addEventListener("click", continueAfterFact);
+for (const button of accessoryButtons) {
+  button.addEventListener("click", () => equipOrBuyAccessory(button.dataset.accessory));
+}
+chillToggle.addEventListener("change", () => {
+  chillMode = chillToggle.checked;
+  savePreference(STORAGE_KEYS.chill, String(chillMode));
+  showStatus(chillMode ? "Chill mode is on." : "Chill mode is off.");
+});
 
 document.addEventListener("keydown", handleKeyDown);
 document.addEventListener("keyup", handleKeyUp);
@@ -1037,6 +1999,8 @@ for (const button of touchButtons) {
     button.classList.add("is-pressed");
     if (control === "jump") {
       setJumpBuffer();
+    } else if (control === "dash") {
+      startDash();
     } else {
       pressed.add(control);
     }

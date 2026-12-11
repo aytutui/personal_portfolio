@@ -44,8 +44,29 @@
       <section class="game-card" aria-label="Ayan's Obby game">
         <div class="game-start" id="game-start">
           <p class="game-instruction">Run, jump and make your way through four stages. There is no game over.</p>
-          <p class="game-controls-hint">Move with ← → or A / D. Jump with Space, W or ↑. You can double jump.</p>
+          <p class="game-controls-hint">Move with ← → or A / D. Jump with Space, W or ↑. Double jump. Dash with Shift or K.</p>
           <p class="rotate-hint">Portrait play is available. Rotate your phone for a wider view if you prefer.</p>
+          <section class="avatar-customizer" aria-labelledby="customizer-title">
+            <div class="avatar-preview-wrap">
+              <canvas class="avatar-preview" id="avatar-preview" width="180" height="150" aria-label="Preview of the Ayan avatar"></canvas>
+              <p class="wallet-line">Coins: <strong id="wallet-count">0</strong></p>
+            </div>
+            <div class="customizer-options">
+              <h2 id="customizer-title">Ayan avatar</h2>
+              <p>Choose an accessory. Collect coins to unlock more.</p>
+              <div class="accessory-options" role="group" aria-label="Avatar accessories">
+                <button class="accessory-option" type="button" data-accessory="none" aria-pressed="true">None</button>
+                <button class="accessory-option" type="button" data-accessory="headphones" aria-pressed="false">Headphones · 150 coins</button>
+                <button class="accessory-option" type="button" data-accessory="glasses" aria-pressed="false">Code glasses · 300 coins</button>
+                <button class="accessory-option" type="button" data-accessory="crown" aria-pressed="false">Tiny crown · 4 golden notes</button>
+              </div>
+              <label class="chill-toggle">
+                <input id="chill-toggle" type="checkbox">
+                <span>Chill mode</span>
+                <small>Slower hazards, extra checkpoints and a longer jump window.</small>
+              </label>
+            </div>
+          </section>
           <div class="game-start-actions">
             <button class="game-button game-button-primary" id="play-button" type="button">Play</button>
             <a class="game-button game-button-secondary" href="about.html">Read without playing</a>
@@ -69,8 +90,12 @@
               <strong id="respawn-label">0</strong>
             </div>
             <div class="hud-stat">
-              <span class="hud-label">Points</span>
+              <span class="hud-label">Coins</span>
               <strong id="coin-label">0</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Golden notes</span>
+              <strong id="gold-note-label">0 / 4</strong>
             </div>
             <div class="hud-actions">
               <button class="game-button game-button-quiet" id="game-mute-button" type="button" aria-pressed="false">Mute sound</button>
@@ -112,6 +137,7 @@
                   <strong id="visitor-count">0</strong>
                   <span>Animated visitor counter — not real data</span>
                 </div>
+                <p class="medal-line" id="medal-line"></p>
                 <div class="final-confetti" id="final-confetti" aria-hidden="true"></div>
                 <p id="final-fact"></p>
                 <p class="final-stats">Time: <strong id="final-time">00:00</strong> <span aria-hidden="true">·</span> Respawns: <strong id="final-respawns">0</strong></p>
@@ -129,6 +155,7 @@
                 <button class="touch-control" type="button" data-control="right" aria-label="Move right">→</button>
               </div>
               <button class="touch-control touch-jump" type="button" data-control="jump" aria-label="Jump">Jump</button>
+              <button class="touch-control touch-dash" type="button" data-control="dash" aria-label="Dash">Dash</button>
             </div>
           </div>
         </section>

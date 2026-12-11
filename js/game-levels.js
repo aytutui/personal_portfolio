@@ -69,6 +69,22 @@ const codePlatforms = makeRunway({
   prefix: "code-block",
   kind: "code",
 });
+codePlatforms.forEach((platform, index) => {
+  platform.group = Math.floor(index / 12) % 2 === 0 ? "if" : "else";
+  if (index % 12 === 11) {
+    platform.group = null;
+  }
+});
+const codeSwitches = [11, 23, 35, 47].map((platformIndex, index) => {
+  const platform = codePlatforms[platformIndex];
+  return {
+    id: `switch-${index}`,
+    x: platform.x + platform.w / 2,
+    y: platform.y - 14,
+    label: index % 2 === 0 ? "else" : "if",
+    nextGroup: index % 2 === 0 ? "else" : "if",
+  };
+});
 
 const examPlatforms = makeRunway({
   count: 55,
@@ -95,6 +111,19 @@ const bugs = codePlatforms
     speed: 1.4 + (index % 3) * 0.18,
     phase: index * 0.9,
   }));
+
+const bossPlatform = examPlatforms[27];
+const examBoss = {
+  id: "big-bug",
+  x: bossPlatform.x + bossPlatform.w / 2,
+  y: bossPlatform.y - 17,
+  patrol: 52,
+  speed: 0.85,
+  phase: 0,
+  isBoss: true,
+  hits: 0,
+  defeated: false,
+};
 
 const towerXs = [360, 500, 300, 465, 340, 540, 320, 470, 350, 525, 295, 450, 365, 530, 310, 480, 345, 515, 300, 455, 360, 470];
 const towerPlatforms = Array.from({ length: 50 }, (_, index) => {
@@ -128,6 +157,15 @@ export const LEVELS = [
     platforms: pianoPlatforms,
     hazards: [],
     coins: coinsAlong(pianoPlatforms, 6, 70),
+    bonusPattern: [4, 8, 12, 16, 20].map((index) => pianoPlatforms[index].id),
+    bonusCoins: pianoPlatforms.slice(24, 30).map((platform, index) => ({
+      id: `piano-bonus-${index}`,
+      x: platform.x + platform.w / 2,
+      y: platform.y - 82,
+      radius: 11,
+    })),
+    goldenNote: { x: pianoPlatforms[37].x + pianoPlatforms[37].w / 2, y: pianoPlatforms[37].y - 78 },
+    checkpoints: [12, 24, 36, 48].map((index) => pianoPlatforms[index].id),
     spawn: { x: 38, y: pianoPlatforms[0].y - 52, platformId: pianoPlatforms[0].id },
     goalX: pianoPlatforms.at(-1).x + pianoPlatforms.at(-1).w - 40,
     goalPlatformId: pianoPlatforms.at(-1).id,
@@ -141,6 +179,10 @@ export const LEVELS = [
     platforms: codePlatforms,
     hazards: bugs,
     coins: coinsAlong(codePlatforms, 7, 86),
+    switches: codeSwitches,
+    initialGroup: "if",
+    goldenNote: { x: codePlatforms[31].x + codePlatforms[31].w / 2, y: codePlatforms[31].y - 82 },
+    checkpoints: [11, 23, 35, 47].map((index) => codePlatforms[index].id),
     spawn: { x: 38, y: codePlatforms[0].y - 52, platformId: codePlatforms[0].id },
     goalX: codePlatforms.at(-1).x + codePlatforms.at(-1).w - 40,
     goalPlatformId: codePlatforms.at(-1).id,
@@ -152,8 +194,10 @@ export const LEVELS = [
     width: 55 * 236 + 400,
     height: 620,
     platforms: examPlatforms,
-    hazards: [],
+    hazards: [examBoss],
     coins: coinsAlong(examPlatforms, 4, 82),
+    goldenNote: { x: examPlatforms[39].x + examPlatforms[39].w / 2, y: examPlatforms[39].y - 90 },
+    checkpoints: [12, 24, 36, 48].map((index) => examPlatforms[index].id),
     spawn: { x: 38, y: examPlatforms[0].y - 52, platformId: examPlatforms[0].id },
     goalX: examPlatforms.at(-1).x + examPlatforms.at(-1).w - 40,
     goalPlatformId: examPlatforms.at(-1).id,
@@ -174,6 +218,13 @@ export const LEVELS = [
         y: platform.y - 56,
         radius: 11,
       })),
+    goldenNote: { x: towerPlatforms[35].x + towerPlatforms[35].w / 2, y: towerPlatforms[35].y - 76 },
+    checkpoints: [8, 16, 24, 32, 40].map((index) => towerPlatforms[index].id),
+    windZones: [
+      { x: 250, y: 1700, w: 360, h: 260, force: -440 },
+      { x: 380, y: 950, w: 300, h: 260, force: -500 },
+      { x: 230, y: 420, w: 400, h: 250, force: -460 },
+    ],
     spawn: { x: towerPlatforms[0].x + 45, y: towerPlatforms[0].y - 52, platformId: towerPlatforms[0].id },
     goalX: towerPlatforms.at(-1).x + 80,
     goalPlatformId: towerPlatforms.at(-1).id,
