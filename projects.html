@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Projects by Ayan Hajiyeva.">
+    <meta name="description" content="Three team projects from Ayan Hajiyeva's first semester at ADA University.">
     <title>Ayan Hajiyeva | Projects</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,9 +12,11 @@
     <link rel="stylesheet" href="css/layout.css">
     <link rel="stylesheet" href="css/components.css">
     <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/projects.css">
     <script src="js/navigation.js" defer></script>
+    <script src="js/projects.js" defer></script>
   </head>
-  <body>
+  <body class="projects-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
     <header class="site-header">
       <div class="container header-inner">
@@ -34,35 +36,110 @@
       </div>
     </header>
 
-    <main class="container page-content" id="main-content">
-      <header class="page-heading">
-        <p class="eyebrow">Selected work</p>
-        <h1>Ayan Hajiyeva — Projects</h1>
+    <main class="container page-content projects-main" id="main-content">
+      <header class="projects-heading" data-project-reveal>
+        <h1>Projects</h1>
+        <p>Three team projects from my first semester at ADA University.</p>
       </header>
-      <section class="project-grid" aria-label="Projects by Ayan Hajiyeva">
-        <article class="project-card">
-          <img src="assets/images/project-1.svg" alt="Placeholder screenshot for Project 1" width="720" height="480">
-          <div class="project-card-content">
-            <h2>Project 1</h2>
-            <p>[WRITE A DESCRIPTION OF PROJECT 1 HERE]</p>
-          </div>
+
+      <section class="projects-grid" aria-label="Team projects">
+        <!-- Copy an article to add another project; update its data, title, thumbnail, summary, and tags. -->
+        <article class="projects-card" data-project-reveal>
+          <button class="projects-card-button" type="button" data-project-trigger
+            aria-label="Open project details: Logic gates"
+            data-title="Logic gates"
+            data-video="https://youtu.be/0tbhwVWxGx4"
+            data-details="For SITE 1101 our team built the basic logic gates from PN2222 transistors, resistors, pushbuttons and an LED. I recorded and edited the project video, and I explained and built the NOR gate. We built the NOR gate by accident and decided to keep it. We also tried an XOR gate together with Team 8. It worked at our team leader's place, but stopped working at ADA and we could not find out why. You can see our troubleshooting attempts in the video."
+            data-role="Recorded and edited the video, explained and built the NOR gate.">
+            <span class="project-thumbnail">
+              <img src="assets/images/projects/project-1.jpg" alt="Thumbnail of our logic gates project video" width="1280" height="720" loading="lazy" decoding="async">
+              <span class="project-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l9.1 5.2c.7.4.7 1.5 0 1.9l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"></path></svg>
+              </span>
+            </span>
+            <span class="projects-card-content">
+              <span class="projects-card-title">Logic gates</span>
+              <span class="projects-card-summary">We built NOT, AND and OR gates on a breadboard with transistors, resistors and an LED.</span>
+              <span class="projects-tags" aria-label="Tags">
+                <span class="projects-tag">Transistors</span>
+                <span class="projects-tag">Breadboard</span>
+                <span class="projects-tag">Team 9</span>
+              </span>
+            </span>
+          </button>
         </article>
-        <article class="project-card">
-          <img src="assets/images/project-2.svg" alt="Placeholder screenshot for Project 2 - Hour of Code" width="720" height="480">
-          <div class="project-card-content">
-            <h2>Project 2 - Hour of Code</h2>
-            <p>[WRITE A DESCRIPTION OF YOUR HOUR OF CODE PROJECT HERE]</p>
-          </div>
+
+        <article class="projects-card" data-project-reveal>
+          <button class="projects-card-button" type="button" data-project-trigger
+            aria-label="Open project details: Hour of Code"
+            data-title="Hour of Code"
+            data-video="https://youtu.be/Ra-g5ukBPIk"
+            data-details="Our team ran an Hour of Code event at Secondary School No. 341 in Qaraçuxur. 26 students from the 7th grade took part. We introduced ADA University, then guided the students through the Microsoft MakeCode tasks on our own laptops until they finished, and gave certificates at the end."
+            data-role="Filmed the session, edited the video and prepared it for YouTube, and taught and helped students during the event.">
+            <span class="project-thumbnail">
+              <img src="assets/images/projects/project-2.jpg" alt="Thumbnail of our Hour of Code team video" width="480" height="360" loading="lazy" decoding="async">
+              <span class="project-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l9.1 5.2c.7.4.7 1.5 0 1.9l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"></path></svg>
+              </span>
+            </span>
+            <span class="projects-card-content">
+              <span class="projects-card-title">Hour of Code</span>
+              <span class="projects-card-summary">We taught a 7th grade class how to code with Microsoft MakeCode.</span>
+              <span class="projects-tags" aria-label="Tags">
+                <span class="projects-tag">Microsoft MakeCode</span>
+                <span class="projects-tag">Teaching</span>
+                <span class="projects-tag">Team 9</span>
+              </span>
+            </span>
+          </button>
         </article>
-        <article class="project-card">
-          <img src="assets/images/project-3.svg" alt="Placeholder screenshot for Project 3 - Robotics" width="720" height="480">
-          <div class="project-card-content">
-            <h2>Project 3 - Robotics</h2>
-            <p>[WRITE A DESCRIPTION OF YOUR ROBOTICS PROJECT HERE]</p>
-          </div>
+
+        <article class="projects-card" data-project-reveal>
+          <button class="projects-card-button" type="button" data-project-trigger
+            aria-label="Open project details: Robotics"
+            data-title="Robotics"
+            data-video="https://youtu.be/oICcXk5xU10"
+            data-details="We programmed the robot in JavaScript in Microsoft MakeCode. At the start you calibrate the sensor on the white floor and on the black tape using the brick buttons. Then a PID controller (proportional, integral and derivative parts) keeps the robot on the edge of the line. If the robot loses the line, it sweeps left and right to find it again. On our route it also switches to the other edge of the line after set distances."
+            data-role="Recorded and edited the whole project video.">
+            <span class="project-thumbnail">
+              <img src="assets/images/projects/project-3.jpg" alt="Thumbnail of our robotics line-following video" width="480" height="360" loading="lazy" decoding="async">
+              <span class="project-play-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.7c0-.8.9-1.3 1.6-.9l9.1 5.2c.7.4.7 1.5 0 1.9l-9.1 5.2c-.7.4-1.6-.1-1.6-.9z"></path></svg>
+              </span>
+            </span>
+            <span class="projects-card-content">
+              <span class="projects-card-title">Robotics</span>
+              <span class="projects-card-summary">A LEGO EV3 robot that follows a black line using a light sensor.</span>
+              <span class="projects-tags" aria-label="Tags">
+                <span class="projects-tag">LEGO Mindstorms EV3</span>
+                <span class="projects-tag">JavaScript</span>
+                <span class="projects-tag">PID control</span>
+                <span class="projects-tag">Team 9</span>
+              </span>
+            </span>
+          </button>
         </article>
       </section>
     </main>
+
+    <dialog class="project-dialog" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-details">
+      <div class="project-dialog-panel">
+        <button class="project-dialog-close" type="button" aria-label="Close project details" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg>
+        </button>
+        <p class="project-dialog-eyebrow">Project details</p>
+        <h2 id="project-dialog-title"></h2>
+        <p class="project-dialog-details" id="project-dialog-details"></p>
+        <section class="project-role" aria-labelledby="project-role-title">
+          <h3 id="project-role-title">My role</h3>
+          <p></p>
+        </section>
+        <a class="watch-on-youtube" href="#" target="_blank" rel="noopener noreferrer" aria-label="Watch on YouTube (opens in a new tab)">
+          <span>Watch on YouTube</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"></path><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"></path></svg>
+        </a>
+      </div>
+    </dialog>
 
     <footer class="site-footer">
       <div class="container footer-inner">

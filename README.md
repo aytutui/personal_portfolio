@@ -15,15 +15,21 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── layout.css
 │   ├── components.css
 │   ├── pages.css
-│   └── personal.css
+│   ├── personal.css
+│   └── projects.css
 ├── js/
 │   ├── navigation.js
 │   ├── counter.js
-│   └── cards.js
+│   ├── cards.js
+│   └── projects.js
 └── assets/
     └── images/
         ├── split-left.jpg
         ├── split-right.jpg
+        ├── projects/
+        │   ├── project-1.jpg
+        │   ├── project-2.jpg
+        │   └── project-3.jpg
         ├── achievements/
         │   ├── achievement-1.svg
         │   ├── achievement-2.svg
@@ -38,11 +44,13 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
         └── project-3.svg
 ```
 
+The Projects page uses the downloaded thumbnails in `assets/images/projects/` and an accessible JavaScript detail dialog. The unused legacy placeholders `assets/images/project-1.svg`, `assets/images/project-2.svg`, and `assets/images/project-3.svg` are kept in the repository.
+
 ## Run locally
 
 Open `index.html` in a browser. No build step, framework, or server is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
-Replace project placeholder images when ready. The Personal page uses interactive score cards, counters, and an achievement lightbox.
+The Personal page uses interactive score cards, counters, and an achievement lightbox.
 
 The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home page uses the supplied `split-left.jpg` painting and `split-right.jpg` photo exactly as provided; CSS aligns them at the center seam and fades only the outer edges.
 
