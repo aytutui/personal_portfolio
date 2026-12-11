@@ -63,7 +63,7 @@ The About page styles are in `css/about.css`. It uses the portrait in `assets/im
 
 From the project folder, run `python3 -m http.server 8000` and open `http://localhost:8000`. The Arcade game uses JavaScript modules, so use a local web server rather than opening the page directly as a file. No build step, framework, or backend is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
-Live site: `[LIVE_SITE_URL]`
+Live site: `https://aytutui.github.io`
 
 The Personal page uses interactive score cards, counters, and an achievement lightbox.
 The Arcade page is a shorter four-stage canvas platform game with an original animated avatar, coin-unlocked accessories, Chill mode, stage-specific mechanics, golden notes, medals, a saved best-run ghost, and unlockable final-screen fun facts. Normal mode expands the empty gaps between platforms by 28% and narrows runway platforms by 10%; Chill mode keeps the original spacing and adds checkpoints. Move with the arrow keys or A/D, jump with Space/W/Up, and dash with Shift/K; touch controls are available on small screens. The level and checkpoint fact data live in separate JavaScript modules. Mute, best-time, accessory, golden-note, Chill-mode, and ghost preferences use browser local storage where available. The game's checkpoint facts are also available on the About page.
