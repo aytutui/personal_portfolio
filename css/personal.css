@@ -121,18 +121,6 @@
   overflow-wrap: anywhere;
 }
 
-.personal-placeholder {
-  display: inline-block;
-  padding: 0.08rem 0.35rem;
-  border: 1px dashed var(--color-primary);
-  border-radius: 0.3rem;
-  background: var(--color-soft-accent);
-  color: var(--color-primary-hover);
-  font-size: 0.9em;
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
 .stats-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -281,11 +269,6 @@
 .stat-details-inner p {
   margin-bottom: 0.65rem;
   overflow-wrap: anywhere;
-}
-
-.piano-memory {
-  color: var(--color-primary-hover);
-  font-weight: 600;
 }
 
 .score-bars {
@@ -501,19 +484,6 @@
 .lightbox-caption > :last-child {
   margin-bottom: 0;
   color: var(--color-muted);
-  overflow-wrap: anywhere;
-}
-
-.personal-closing {
-  margin-top: clamp(4rem, 8vw, 6.5rem);
-  padding: clamp(1.35rem, 4vw, 2.25rem);
-  border-left: 4px solid var(--color-primary);
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  background: var(--color-soft-accent);
-}
-
-.personal-closing p {
-  margin: 0;
   overflow-wrap: anywhere;
 }
 

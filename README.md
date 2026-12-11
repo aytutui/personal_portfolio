@@ -42,7 +42,7 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 
 Open `index.html` in a browser. No build step, framework, or server is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
-Replace the remaining bracketed prompts with your own writing and replace project placeholder images when ready. The Personal page uses interactive score cards, counters, and an achievement lightbox.
+Replace project placeholder images when ready. The Personal page uses interactive score cards, counters, and an achievement lightbox.
 
 The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home page uses the supplied `split-left.jpg` painting and `split-right.jpg` photo exactly as provided; CSS aligns them at the center seam and fades only the outer edges.
 
