@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Play Ayan's original static-site obstacle course game.">
+    <title>Ayan Hajiyeva | Arcade</title>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/pages.css">
+    <link rel="stylesheet" href="css/arcade.css">
+    <script src="js/navigation.js" defer></script>
+    <script type="module" src="js/game.js"></script>
+  </head>
+  <body class="arcade-page">
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="site-brand" href="index.html">Ayan Hajiyeva</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation">
+          <span class="menu-toggle-label">Menu</span>
+          <span class="menu-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <nav class="primary-navigation" id="primary-navigation" aria-label="Main navigation">
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="personal.html">Personal</a></li>
+            <li><a href="projects.html">Projects</a></li>
+            <li><a href="about.html">About</a></li>
+            <li><a href="arcade.html" aria-current="page">Arcade</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container page-content arcade-main" id="main-content">
+      <header class="arcade-heading">
+        <h1>Ayan's Obby</h1>
+        <p>A small obstacle course made with HTML, CSS, JavaScript and canvas.</p>
+        <p class="arcade-facts-note">The facts you can unlock here are also available on the <a href="about.html">About page</a>.</p>
+      </header>
+
+      <section class="game-card" aria-label="Ayan's Obby game">
+        <div class="game-start" id="game-start">
+          <p class="game-instruction">Run, jump and make your way through four stages. There is no game over.</p>
+          <p class="game-controls-hint">Move with ← → or A / D. Jump with Space, W or ↑. You can double jump.</p>
+          <p class="rotate-hint">Portrait play is available. Rotate your phone for a wider view if you prefer.</p>
+          <div class="game-start-actions">
+            <button class="game-button game-button-primary" id="play-button" type="button">Play</button>
+            <a class="game-button game-button-secondary" href="about.html">Read without playing</a>
+            <button class="game-button game-button-quiet" id="start-mute-button" type="button" aria-pressed="false">Mute sound</button>
+          </div>
+          <p class="best-time-line">Best time: <span id="best-time-start">Not set</span></p>
+        </div>
+
+        <section class="game-screen" id="game-screen" aria-label="Game in progress" hidden>
+          <div class="game-hud">
+            <div class="hud-stat">
+              <span class="hud-label">Stage</span>
+              <strong id="stage-label">1 / 4 · Piano Keys</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Time</span>
+              <strong id="timer-label">00:00</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Respawns</span>
+              <strong id="respawn-label">0</strong>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-label">Points</span>
+              <strong id="coin-label">0</strong>
+            </div>
+            <div class="hud-actions">
+              <button class="game-button game-button-quiet" id="game-mute-button" type="button" aria-pressed="false">Mute sound</button>
+              <button class="game-button game-button-quiet" id="pause-button" type="button">Pause</button>
+            </div>
+          </div>
+
+          <div class="game-stage" id="game-stage">
+            <canvas class="game-canvas" id="game-canvas" width="960" height="540" tabindex="0" aria-label="Ayan's Obby. Use the left and right arrow keys or A and D to move. Use Space, W or Up to jump."></canvas>
+
+            <section class="game-overlay" id="pause-overlay" aria-labelledby="pause-title" hidden>
+              <div class="overlay-card">
+                <p class="overlay-kicker">Take a break</p>
+                <h2 id="pause-title">Game paused</h2>
+                <p>Press Escape or P to continue.</p>
+                <button class="game-button game-button-primary" id="resume-button" type="button">Continue</button>
+              </div>
+            </section>
+
+            <section class="game-overlay" id="fact-overlay" role="dialog" aria-modal="true" aria-labelledby="fact-title" aria-describedby="fact-copy" hidden>
+              <div class="overlay-card fact-card">
+                <span class="fact-icon" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">
+                    <path d="m16 3 3.8 7.7 8.5 1.2-6.2 6 1.5 8.5-7.6-4-7.6 4 1.5-8.5-6.2-6 8.5-1.2z"></path>
+                  </svg>
+                </span>
+                <p class="overlay-kicker">Checkpoint reached</p>
+                <h2 id="fact-title">Fact unlocked</h2>
+                <p id="fact-copy"></p>
+                <button class="game-button game-button-primary" id="continue-button" type="button">Continue</button>
+              </div>
+            </section>
+
+            <section class="game-overlay final-overlay" id="final-overlay" role="dialog" aria-modal="true" aria-labelledby="final-title" aria-describedby="final-fact" hidden>
+              <div class="overlay-card final-card">
+                <p class="overlay-kicker">The finish flag</p>
+                <h2 id="final-title">Your own place goes viral</h2>
+                <div class="visitor-counter">
+                  <strong id="visitor-count">0</strong>
+                  <span>Animated visitor counter — not real data</span>
+                </div>
+                <div class="final-confetti" id="final-confetti" aria-hidden="true"></div>
+                <p id="final-fact"></p>
+                <p class="final-stats">Time: <strong id="final-time">00:00</strong> <span aria-hidden="true">·</span> Respawns: <strong id="final-respawns">0</strong></p>
+                <div class="final-actions">
+                  <button class="game-button game-button-primary" id="play-again-button" type="button">Play again</button>
+                  <a class="game-button game-button-secondary" href="projects.html">See my projects</a>
+                  <a class="game-button game-button-secondary" href="about.html">About me</a>
+                </div>
+              </div>
+            </section>
+
+            <div class="touch-controls" aria-label="Touch controls">
+              <div class="touch-direction-controls">
+                <button class="touch-control" type="button" data-control="left" aria-label="Move left">←</button>
+                <button class="touch-control" type="button" data-control="right" aria-label="Move right">→</button>
+              </div>
+              <button class="touch-control touch-jump" type="button" data-control="jump" aria-label="Jump">Jump</button>
+            </div>
+          </div>
+        </section>
+        <p class="game-status" id="game-status" aria-live="polite" aria-atomic="true"></p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="copyright">© 2026 Ayan Hajiyeva</p>
+        <ul class="footer-links" aria-label="Footer links">
+          <li><a class="icon-link" href="https://github.com/aytutui/personal_portfolio" aria-label="GitHub repository"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.09 3.3 9.41 7.87 10.94.58.1.79-.25.79-.56v-2.1c-3.2.7-3.88-1.36-3.88-1.36-.53-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.07 11.07 0 0 1 5.79 0c2.21-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.12 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.69 5.41-5.26 5.69.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a></li>
+          <li><a class="icon-link" href="arcade.html" aria-label="Arcade" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5.2 9.2c.4-1.6 1.4-2.5 3-2.5h7.6c1.6 0 2.6.9 3 2.5l1.3 5.2c.4 1.5-1.3 2.8-2.6 1.8l-2.2-1.7h-6l-2.2 1.7c-1.3 1-3-.3-2.6-1.8z"/><path d="M8 9.5v4m-2-2h4m5.5-1h.01m2 2h.01" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg></a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -10,6 +10,7 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 ├── personal.html
 ├── about.html
 ├── projects.html
+├── arcade.html
 ├── css/
 │   ├── base.css
 │   ├── layout.css
@@ -17,13 +18,17 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── pages.css
 │   ├── about.css
 │   ├── personal.css
-│   └── projects.css
+│   ├── projects.css
+│   └── arcade.css
 ├── js/
 │   ├── navigation.js
 │   ├── counter.js
 │   ├── cards.js
 │   ├── projects.js
-│   └── secret-fact.js
+│   ├── secret-fact.js
+│   ├── game.js
+│   ├── game-levels.js
+│   └── game-facts.js
 └── assets/
     └── images/
         ├── split-left.jpg
@@ -53,9 +58,10 @@ The About page styles are in `css/about.css`. It uses the portrait in `assets/im
 
 ## Run locally
 
-Open `index.html` in a browser. No build step, framework, or server is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
+From the project folder, run `python3 -m http.server 8000` and open `http://localhost:8000`. The Arcade game uses JavaScript modules, so use a local web server rather than opening the page directly as a file. No build step, framework, or backend is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
 The Personal page uses interactive score cards, counters, and an achievement lightbox.
+The Arcade page is a four-stage canvas platform game. Stage and fact content live in separate JavaScript modules; the game stores its mute preference and best time in the browser's local storage.
 
 The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home page uses the supplied `split-left.jpg` painting and `split-right.jpg` photo exactly as provided; CSS aligns them at the center seam and fades only the outer edges.
 
