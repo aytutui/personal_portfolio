@@ -1,5 +1,5 @@
-import { GAME_FACTS, FINAL_FACT } from "./game-facts.js";
-import { LEVELS } from "./game-levels.js";
+import { GAME_FACTS, FINAL_FACT, FINAL_FUN_FACTS } from "./game-facts.js";
+import { LEVELS, getLevelForMode } from "./game-levels.js";
 
 const VIEW_WIDTH = 960;
 const FIXED_STEP = 1 / 120;
@@ -65,6 +65,9 @@ const goldNoteLabel = document.querySelector("#gold-note-label");
 const bestTimeStart = document.querySelector("#best-time-start");
 const factCopy = document.querySelector("#fact-copy");
 const finalFact = document.querySelector("#final-fact");
+const funFactsGrid = document.querySelector("#fun-facts-grid");
+const funFactsCounter = document.querySelector("#fun-facts-counter");
+const revealAllFunFactsButton = document.querySelector("#reveal-all-fun-facts");
 const finalTime = document.querySelector("#final-time");
 const finalRespawns = document.querySelector("#final-respawns");
 const visitorCount = document.querySelector("#visitor-count");
@@ -133,6 +136,7 @@ let lastLandedPlatform = null;
 const pressed = new Set();
 const heldTouchControls = new Map();
 let bestTime = readBestTime();
+let funFactButtons = [];
 
 if (gameStatus && bestTimeStart && gameMuteButton && startMuteButton) {
   finalFact.textContent = FINAL_FACT;
@@ -141,6 +145,7 @@ if (gameStatus && bestTimeStart && gameMuteButton && startMuteButton) {
   chillToggle.checked = chillMode;
   updateCustomizer();
 }
+createFunFactCards();
 
 function showStatus(message) {
   if (gameStatus) {
@@ -385,7 +390,7 @@ function hashString(value) {
 
 function setupStage(index) {
   stageIndex = index;
-  level = LEVELS[stageIndex];
+  level = getLevelForMode(stageIndex, chillMode);
   stageTime = 0;
   runtimePlatforms = level.platforms.map((platform, index) => ({
     ...platform,
@@ -430,6 +435,7 @@ function setupStage(index) {
     faceDirection: 1,
     dashSeconds: 0,
     dashCooldownSeconds: 0,
+    stompLockSeconds: 0,
     landingSeconds: 0,
     runDustSeconds: 0,
     blinkSeconds: 1.8,
@@ -449,6 +455,7 @@ function beginGame() {
   cancelAnimationFrame(visitorFrameId);
   visitorCount.textContent = "0";
   finalConfetti.replaceChildren();
+  resetFunFacts();
   clearInput();
   elapsedTime = 0;
   respawnCount = 0;
@@ -619,6 +626,126 @@ function playVisitorCounter() {
   visitorFrameId = requestAnimationFrame(updateCounter);
 }
 
+function createFunFactIcon() {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  svg.setAttribute("viewBox", "0 0 40 40");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("focusable", "false");
+
+  const cube = document.createElementNS(namespace, "path");
+  cube.setAttribute("d", "m20 3 15 8.5v17L20 37 5 28.5v-17L20 3Z");
+  cube.setAttribute("stroke", "currentColor");
+  cube.setAttribute("stroke-linejoin", "round");
+  cube.setAttribute("stroke-width", "1.8");
+
+  const seams = document.createElementNS(namespace, "path");
+  seams.setAttribute("d", "m5.5 11.8 14.5 8.5 14.5-8.5M20 20.5V37");
+  seams.setAttribute("stroke", "currentColor");
+  seams.setAttribute("stroke-linecap", "round");
+  seams.setAttribute("stroke-linejoin", "round");
+  seams.setAttribute("stroke-width", "1.5");
+  svg.append(cube, seams);
+  return svg;
+}
+
+function createFunFactCards() {
+  funFactsGrid.replaceChildren();
+  funFactButtons = FINAL_FUN_FACTS.map((fact, index) => {
+    const number = index + 1;
+    const copyId = `fun-fact-copy-${number}`;
+    const button = document.createElement("button");
+    button.className = "fun-fact-card";
+    button.type = "button";
+    button.dataset.funFactIndex = String(index);
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", copyId);
+    button.setAttribute("aria-label", `Reveal fun fact ${number}`);
+
+    const inner = document.createElement("span");
+    inner.className = "fun-fact-card-inner";
+
+    const front = document.createElement("span");
+    front.className = "fun-fact-face fun-fact-front";
+    front.setAttribute("aria-hidden", "true");
+    front.append(createFunFactIcon());
+    const question = document.createElement("span");
+    question.className = "fun-fact-question";
+    question.textContent = "?";
+    front.append(question);
+    const hint = document.createElement("span");
+    hint.className = "fun-fact-hint";
+    hint.textContent = `Fun fact ${number}`;
+    front.append(hint);
+
+    const back = document.createElement("span");
+    back.className = "fun-fact-face fun-fact-back";
+    back.id = copyId;
+    back.setAttribute("aria-hidden", "true");
+    back.hidden = true;
+    const revealedCopy = document.createElement("span");
+    revealedCopy.className = "fun-fact-revealed-copy";
+    revealedCopy.textContent = fact;
+    back.append(revealedCopy);
+
+    inner.append(front, back);
+    button.append(inner);
+    button.addEventListener("click", () => {
+      setFunFactRevealed(button, button.getAttribute("aria-expanded") !== "true");
+    });
+    funFactsGrid.append(button);
+    return button;
+  });
+  updateFunFactCounter();
+}
+
+function setFunFactRevealed(button, revealed, updateCounter = true) {
+  const index = Number(button.dataset.funFactIndex);
+  const number = index + 1;
+  const back = button.querySelector(".fun-fact-back");
+  button.classList.toggle("is-revealed", revealed);
+  button.setAttribute("aria-expanded", String(revealed));
+  button.setAttribute("aria-label", `${revealed ? "Hide" : "Reveal"} fun fact ${number}`);
+  back.hidden = !revealed;
+  back.setAttribute("aria-hidden", String(!revealed));
+  if (revealed) {
+    button.setAttribute("aria-describedby", back.id);
+  } else {
+    button.removeAttribute("aria-describedby");
+  }
+  if (updateCounter) {
+    updateFunFactCounter();
+  }
+}
+
+function updateFunFactCounter() {
+  const revealedCount = funFactButtons.filter(
+    (button) => button.getAttribute("aria-expanded") === "true",
+  ).length;
+  funFactsCounter.textContent = `${revealedCount} / ${FINAL_FUN_FACTS.length} revealed`;
+  const allRevealed = revealedCount === FINAL_FUN_FACTS.length;
+  revealAllFunFactsButton.textContent = allRevealed ? "Hide all" : "Reveal all";
+  revealAllFunFactsButton.setAttribute("aria-pressed", String(allRevealed));
+}
+
+function resetFunFacts() {
+  for (const button of funFactButtons) {
+    setFunFactRevealed(button, false, false);
+  }
+  updateFunFactCounter();
+}
+
+function toggleAllFunFacts() {
+  const shouldReveal = funFactButtons.some(
+    (button) => button.getAttribute("aria-expanded") !== "true",
+  );
+  for (const button of funFactButtons) {
+    setFunFactRevealed(button, shouldReveal, false);
+  }
+  updateFunFactCounter();
+}
+
 function completeStage() {
   showFact();
 }
@@ -635,6 +762,7 @@ function respawn() {
   player.jumpCount = 0;
   player.coyoteSeconds = 0;
   player.jumpBufferSeconds = 0;
+  player.stompLockSeconds = 0;
   player.respawnFade = 0;
   player.state = "respawn";
   player.stateTime = 0;
@@ -683,13 +811,18 @@ function updateStageObjects(deltaSeconds) {
   for (const item of runtimeSwitches) {
     if (
       !item.activated
-      && player.grounded
-      && Math.abs(player.x + player.width / 2 - item.x) < 34
-      && Math.abs(player.y + player.height - item.y) < 42
+      && player.x + player.width > item.x - 72
+      && player.x < item.x + 72
+      && player.y + player.height > item.y - 72
+      && player.y < item.y + 72
     ) {
       item.activated = true;
       activePlatformGroup = item.nextGroup;
       updateStageObjectsVisibility();
+      const checkpoint = runtimePlatforms.find((platform) => platform.id === item.platformId);
+      if (checkpoint) {
+        registerCheckpoint(checkpoint);
+      }
       createBurst(item.x, item.y, COLORS.blue, 12);
       playEffect("checkpoint");
       showStatus(`Switched to ${activePlatformGroup === "if" ? "if" : "else"} platforms.`);
@@ -838,6 +971,7 @@ function updatePlayer(deltaSeconds) {
     }
   }
   player.dashCooldownSeconds = Math.max(0, player.dashCooldownSeconds - deltaSeconds);
+  player.stompLockSeconds = Math.max(0, player.stompLockSeconds - deltaSeconds);
   if (wasGrounded) {
     player.coyoteSeconds = (COYOTE_MS * (chillMode ? 1.5 : 1)) / 1000;
   } else {
@@ -846,7 +980,9 @@ function updatePlayer(deltaSeconds) {
   player.jumpBufferSeconds = Math.max(0, player.jumpBufferSeconds - deltaSeconds);
 
   const direction = Number(pressed.has("right")) - Number(pressed.has("left"));
-  if (direction !== 0) {
+  if (player.stompLockSeconds > 0) {
+    player.vx = 0;
+  } else if (direction !== 0) {
     player.faceDirection = direction;
     if (player.dashSeconds <= 0) {
       player.vx = direction * MOVE_SPEED;
@@ -1041,15 +1177,19 @@ function testHazards() {
     if (hazard.defeated) {
       continue;
     }
+    if (hazard.isBoss && stageTime < (hazard.stompGraceUntil ?? 0)) {
+      continue;
+    }
     const hazardX = hazard.currentX ?? hazard.x;
-    const width = hazard.isBoss ? 50 : 24;
-    const height = hazard.isBoss ? 32 : 21;
+    const width = hazard.isBoss ? 68 : 24;
+    const height = hazard.isBoss ? 44 : 21;
     const hazardY = hazard.y + (hazard.bob ?? 0);
     if (!intersectsPlayer(hazardX - width / 2, hazardY - height / 2, width, height)) {
       continue;
     }
-    const stompWindow = player.previousVy > 40
-      && player.previousBottom <= hazardY - height / 2 + 12;
+    const stompAllowance = hazard.isBoss ? height + 8 : 12;
+    const stompWindow = (hazard.isBoss ? player.previousVy >= 0 : player.previousVy > 40)
+      && player.previousBottom <= hazardY - height / 2 + stompAllowance;
     if (stompWindow) {
       player.y = hazardY - height / 2 - player.height;
       player.vy = -480;
@@ -1063,6 +1203,9 @@ function testHazards() {
       createBurst(hazardX, hazardY, hazard.isBoss ? COLORS.gold : COLORS.green, 11);
       if (hazard.isBoss) {
         hazard.hits += 1;
+        hazard.stompGraceUntil = stageTime + 0.28;
+        player.stompLockSeconds = hazard.hits >= 3 ? 0 : 0.62;
+        player.dashSeconds = 0;
         hazard.defeatSeconds = 0.45;
         screenShake = reducedMotion.matches ? 0 : 4;
         floatingTexts.push({
@@ -1968,6 +2111,7 @@ pauseButton.addEventListener("click", () => {
 });
 resumeButton.addEventListener("click", resumeGame);
 continueButton.addEventListener("click", continueAfterFact);
+revealAllFunFactsButton.addEventListener("click", toggleAllFunFacts);
 for (const button of accessoryButtons) {
   button.addEventListener("click", () => equipOrBuyAccessory(button.dataset.accessory));
 }

@@ -470,6 +470,123 @@
   overflow: hidden;
 }
 
+.final-fun-facts {
+  margin: 0.9rem 0 1rem;
+  text-align: left;
+}
+
+.fun-facts-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.fun-facts-heading h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.05rem;
+}
+
+.fun-facts-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.fun-facts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.55rem;
+}
+
+.fun-fact-card {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 11rem;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 0.8rem;
+  background: var(--color-soft-accent);
+  color: var(--color-primary-hover);
+  cursor: pointer;
+  font: inherit;
+  perspective: 700px;
+  text-align: center;
+}
+
+.fun-fact-card-inner {
+  display: grid;
+  min-height: inherit;
+  transform-style: preserve-3d;
+  transition: transform 300ms ease;
+}
+
+.fun-fact-card.is-revealed .fun-fact-card-inner {
+  transform: rotateY(180deg);
+}
+
+.fun-fact-face {
+  display: flex;
+  grid-area: 1 / 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  overflow-wrap: anywhere;
+}
+
+.fun-fact-face[hidden] {
+  display: none;
+}
+
+.fun-fact-front {
+  background: var(--color-soft-accent);
+}
+
+.fun-fact-front svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.fun-fact-question {
+  font-size: 2.2rem;
+  font-weight: 750;
+  line-height: 1;
+}
+
+.fun-fact-hint {
+  color: var(--color-muted);
+  font-size: 0.68rem;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.fun-fact-back {
+  transform: rotateY(180deg);
+  background: var(--color-surface);
+  color: var(--color-ink);
+}
+
+.fun-fact-revealed-copy {
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.reveal-all-fun-facts {
+  width: 100%;
+  margin-top: 0.55rem;
+}
+
 .visitor-counter {
   display: grid;
   justify-items: center;
@@ -643,5 +760,18 @@
 
   .final-confetti-piece {
     display: none;
+  }
+
+  .fun-fact-card-inner {
+    transform: none !important;
+    transition: none;
+  }
+
+  .fun-fact-card.is-revealed .fun-fact-front {
+    display: none;
+  }
+
+  .fun-fact-card.is-revealed .fun-fact-back {
+    transform: none;
   }
 }

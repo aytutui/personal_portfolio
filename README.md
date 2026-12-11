@@ -28,7 +28,8 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── secret-fact.js
 │   ├── game.js
 │   ├── game-levels.js
-│   └── game-facts.js
+│   ├── game-facts.js
+│   └── level-reachability-test.js
 └── assets/
     └── images/
         ├── split-left.jpg
@@ -61,7 +62,9 @@ The About page styles are in `css/about.css`. It uses the portrait in `assets/im
 From the project folder, run `python3 -m http.server 8000` and open `http://localhost:8000`. The Arcade game uses JavaScript modules, so use a local web server rather than opening the page directly as a file. No build step, framework, or backend is required. To publish on GitHub Pages, select the repository's branch and root folder in the repository's Pages settings.
 
 The Personal page uses interactive score cards, counters, and an achievement lightbox.
-The Arcade page is a four-stage canvas platform game with an original animated avatar, coin-unlocked accessories, Chill mode, stage-specific mechanics, golden notes, medals, and a saved best-run ghost. Move with the arrow keys or A/D, jump with Space/W/Up, and dash with Shift/K; touch controls are available on small screens. The level and checkpoint fact data live in separate JavaScript modules. Mute, best-time, accessory, golden-note, Chill-mode, and ghost preferences use browser local storage where available. The game's fact text is also available on the About page.
+The Arcade page is a shorter four-stage canvas platform game with an original animated avatar, coin-unlocked accessories, Chill mode, stage-specific mechanics, golden notes, medals, a saved best-run ghost, and unlockable final-screen fun facts. Normal mode expands the empty gaps between platforms by 28% and narrows runway platforms by 10%; Chill mode keeps the original spacing and adds checkpoints. Move with the arrow keys or A/D, jump with Space/W/Up, and dash with Shift/K; touch controls are available on small screens. The level and checkpoint fact data live in separate JavaScript modules. Mute, best-time, accessory, golden-note, Chill-mode, and ghost preferences use browser local storage where available. The game's checkpoint facts are also available on the About page.
+
+To print the max-jump reachability result for every adjacent platform pair in both modes, serve the site locally, open the browser console, and run `const { runReachabilityTest } = await import("./js/level-reachability-test.js"); console.table(await runReachabilityTest());`.
 
 The original design screenshots are preserved unchanged in the git-ignored `originals/` folder. The Home page uses the supplied `split-left.jpg` painting and `split-right.jpg` photo exactly as provided; CSS aligns them at the center seam and fades only the outer edges.
 
