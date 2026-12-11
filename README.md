@@ -22,7 +22,8 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 │   ├── navigation.js
 │   ├── counter.js
 │   ├── cards.js
-│   └── projects.js
+│   ├── projects.js
+│   └── secret-fact.js
 └── assets/
     └── images/
         ├── split-left.jpg
@@ -48,7 +49,7 @@ A static, original portfolio concept for the SITE 1101 course. It uses plain HTM
 
 The Projects page uses the downloaded thumbnails in `assets/images/projects/` and an accessible JavaScript detail dialog. The unused legacy placeholders `assets/images/project-1.svg`, `assets/images/project-2.svg`, and `assets/images/project-3.svg` are kept in the repository.
 
-The About page styles are in `css/about.css`. Its portrait uses `assets/images/split-right.jpg` because `assets/images/profile.jpg` is still a placeholder.
+The About page styles are in `css/about.css`. It uses the portrait in `assets/images/profile.jpg` and the hidden fun-fact interaction in `js/secret-fact.js`.
 
 ## Run locally
 

@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="css/pages.css">
     <link rel="stylesheet" href="css/about.css">
     <script src="js/navigation.js" defer></script>
+    <script src="js/secret-fact.js" defer></script>
   </head>
   <body class="about-page">
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -42,7 +43,7 @@
 
       <section class="about-background" aria-labelledby="background-title" data-about-reveal>
         <figure class="about-portrait">
-          <img src="assets/images/split-right.jpg" alt="Portrait of Ayan Hajiyeva" width="763" height="830" decoding="async">
+          <img src="assets/images/profile.jpg?v=20261211" alt="Portrait of Ayan Hajiyeva" width="465" height="509" decoding="async">
         </figure>
         <div class="about-background-copy">
           <h2 id="background-title">Background</h2>
@@ -116,7 +117,24 @@
 
         <section class="about-section" aria-labelledby="fun-fact-title" data-about-reveal>
           <h2 id="fun-fact-title">A fun fact</h2>
-          <p>I love Roblox. Soon I want to build my own place there, one that could go viral.</p>
+          <div class="secret-fact">
+            <button class="secret-fact-button" type="button" aria-expanded="false" aria-controls="secret-fact-text" aria-label="Reveal a fun fact about me">
+              <span class="secret-cube-stage" aria-hidden="true">
+                <svg class="secret-cube" viewBox="0 0 120 120" role="presentation">
+                  <polygon class="secret-cube-top" points="60,8 105,32 60,56 15,32"></polygon>
+                  <polygon class="secret-cube-left" points="15,32 60,56 60,108 15,84"></polygon>
+                  <polygon class="secret-cube-right" points="60,56 105,32 105,84 60,108"></polygon>
+                  <text class="secret-cube-question" x="80" y="80" text-anchor="middle">?</text>
+                </svg>
+                <span class="secret-confetti" aria-hidden="true"></span>
+              </span>
+              <span class="secret-fact-caption">A fun fact about me is hidden here. Click the block.</span>
+            </button>
+            <div class="secret-fact-slot">
+              <p class="secret-fact-text" id="secret-fact-text" hidden>I love Roblox more than anyone can imagine. I have been playing it for more than 10 years. Soon I want to build my own place there, one that could go viral.</p>
+            </div>
+            <span class="secret-fact-status" aria-live="polite" aria-atomic="true"></span>
+          </div>
         </section>
       </div>
 
